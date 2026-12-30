@@ -1,0 +1,259 @@
+.carta {
+  --ca-ink:#103d36;
+  --ca-forest:#145347;
+  --ca-clay:#924e29;
+  --ca-gold:#f2cd8d;
+  --ca-muted:#46635d;
+  --ca-line:#d9e2dc;
+  --ca-bg:#fbf8f1;
+  --ca-pale:#eef5f0;
+  --ca-ivory:#fffdfa;
+  --ca-serif:Georgia,"Times New Roman",serif;
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+  color:var(--ca-ink);
+  font:400 1rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  text-align:left;
+  padding:clamp(12px,2vw,25px) clamp(10px,2vw,24px) 32px;
+  overflow-wrap:anywhere;
+}
+.carta,.carta *,.carta *::after,.carta *::before{box-sizing:border-box}
+.carta :where(p,h1,h2,h3,ul,fieldset,legend,figure,label,button) {margin:0;padding:0}
+.carta [hidden]{display:none!important}
+.carta h1,.carta h2,.carta h3 {font-family:var(--ca-serif);font-weight:400;color:var(--ca-ink);line-height:1.16;letter-spacing:-.02em;text-transform:none;margin:0}
+.carta h1 {font-size:clamp(2rem,3.6vw,3rem)}
+.carta h2 {font-size:clamp(1.45rem,2vw,1.85rem)}
+.carta h3 {font-size:clamp(1.22rem,1.9vw,1.55rem)}
+.carta p{font-size:inherit;margin:0;line-height:1.45;color:inherit}
+.carta button,.carta a,.carta input,.carta select,.carta textarea{font-family:inherit;font-size:1rem;letter-spacing:normal;line-height:1.3}
+.carta button,.carta a{cursor:pointer;text-decoration:none;text-transform:none;white-space:normal;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+.carta button{background:none;box-shadow:none;color:inherit;width:auto;border:0;padding:0;margin:0}
+.carta button:disabled{opacity:.53;cursor:default}
+.carta button:enabled:active,.carta a:active{transform:translateY(1px)}
+.carta :is(input,textarea,select):focus,.carta :is(button,a):focus-visible{outline:3px solid #c4793f;outline-offset:3px}
+.carta :is(a,button)>svg{flex-shrink:0;display:block}
+.carta .ca-primary,.carta .ca-plain{
+  padding:11px 18px;border-radius:13px;font-weight:650;min-height:46px;border:1px solid transparent;transition:background-color .15s,border-color .15s
+}
+.carta .ca-primary{background:var(--ca-ink);color:white}
+.carta .ca-plain{color:var(--ca-ink);background:white;border-color:#c9d7d1}
+.carta .ca-minimal{height:46px;width:46px;border-radius:50%;background:#f3f5f2}
+.carta .ca-banner{isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:18px;padding:20px 15px 28px;color:var(--ca-gold);background-color:var(--ca-ink);overflow:hidden}
+.carta .ca-banner::before{content:'';position:absolute;inset:9px;border:1px solid #d6b57694;border-radius:12px;pointer-events:none}
+.carta .ca-burst{width:90px;height:auto;display:block}
+.carta .ca-banner h1{text-align:center;color:#fffaf1;font:400 clamp(2.25rem,6vw,4rem)/1 Georgia,serif;letter-spacing:-.035em}
+.carta .ca-date,.carta .ca-kicker{font-size:.8125rem;color:currentColor;line-height:1.25;font-weight:700;text-transform:uppercase;letter-spacing:.14em}
+.carta .ca-kicker{color:var(--ca-clay);margin-bottom:6px}
+.carta .ca-sub{font:italic 1.2rem/1.25 Georgia,serif}
+.carta .ca-menu-tools{margin:15px 0 0;display:flex;gap:10px;justify-content:center}
+.carta .ca-availability{text-align:center;font-size:.95rem;margin:11px auto 4px;color:#41635b}
+.carta .ca-end{display:flex;align-items:center;justify-content:center;color:var(--ca-clay);font:italic 1.6rem/1.3 Georgia,serif;gap:12px;margin-top:38px}
+.carta .ca-end svg{width:13px}
+.carta .ca-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.carta .ca-notice,.carta .ca-alert,.carta .ca-progress{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:12px 16px;border:1px solid #dfc692;border-radius:12px;color:#734321;background:#fff0d7;font-weight:600}
+.carta .ca-notice{margin-block:12px}
+.carta .ca-notice button{font-size:.925rem;padding-inline:12px}
+.carta .ca-section{display:flex;align-items:center;gap:16px;color:#813f22;letter-spacing:.13em;text-transform:uppercase;font:700 .9rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.12em;margin:24px 0 14px}
+.carta .ca-section::after,.carta .ca-section::before{content:"";flex:auto;display:block;height:1px;background:#bc97795c}
+.carta .ca-section::before{max-width:20px}
+.carta.ca-menu .ca-section::before{max-width:none}
+.carta .ca-features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.carta .ca-features.ca-f3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.carta .ca-features.ca-f2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.carta .ca-features.ca-f1{grid-template-columns:minmax(0,450px)}
+.carta .ca-card{padding:0;display:flex;flex-direction:column;overflow:hidden;min-width:0;border:1px solid var(--ca-line);border-radius:18px;background:#fff}
+.carta .ca-card-body{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding:16px 17px 20px}
+.carta .ca-art{width:100%;display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:auto;background:#faf1d7;position:relative;isolation:isolate;padding:6px 0}
+.carta .ca-art-toronja{background:#ffe7dd}
+.carta .ca-art-cuba{background:#f5e8d9}
+.carta .ca-art-brisa-cero{background:#dfefdf}
+.carta .ca-art img{display:block;height:clamp(145px,15.25vw,178px);width:100%;max-width:100%;object-fit:contain}
+.carta .ca-kind{display:inline-flex;align-items:center;color:#824825;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;font-weight:700;line-height:1.3}
+.carta .ca-zero,.carta .ca-line small{color:#11634d;background:#e1f3e8;box-shadow:0 0 0 3px #e1f3e8;border-radius:5px;padding-inline:4px}
+.carta .ca-ingredients,.carta .ca-recipe-info,.carta .ca-row p{color:var(--ca-muted);font-size:1rem}
+.carta .ca-garnish{color:#815130;font-size:.95rem;font-family:var(--ca-serif);line-height:1.45;font-style:italic}
+.carta .ca-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:0 32px}
+.carta .ca-list .ca-section{margin-top:32px}
+.carta .ca-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--ca-line);padding:13px 0;break-inside:avoid;min-width:0}
+.carta .ca-row:first-of-type{padding-top:6px}
+.carta .ca-row h3{font-size:1.25rem;margin:0 0 4px}
+.carta .ca-row p{font-size:.96rem}
+.carta .ca-layout{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+.carta.ca-pedir{max-width:1350px}
+.carta.ca-pedir .ca-layout{grid-template-columns:minmax(0,1fr) minmax(320px,33%);gap:clamp(18px,2.5vw,34px)}
+.carta.ca-pedir .ca-features{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.carta.ca-pedir .ca-card{display:grid;grid-template-columns:minmax(90px,32%) 1fr;align-items:stretch}
+.carta.ca-pedir .ca-card-body{align-items:flex-start;text-align:left;padding:15px;gap:6px}
+.carta.ca-pedir .ca-art img{height:auto;aspect-ratio:190/212}
+.carta.ca-pedir .ca-step:not(.ca-inline){padding-top:6px;margin-top:auto}
+.carta.ca-pedir .ca-card h3{font-size:1.375rem}
+.carta.ca-pedir .ca-ingredients{font-size:.975rem}
+.carta.ca-pedir .ca-lists{grid-template-columns:minmax(0,1fr)}
+.carta.ca-pedir .ca-row:first-of-type{padding-top:8px}
+.carta .ca-filters{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0}
+.carta .ca-search{display:flex;gap:9px;align-items:center;border:1px solid #b8cdc1;border-radius:13px;background:white;padding:0 13px}
+.carta .ca-search svg{flex:none;color:#43645b}
+.carta .ca-search:focus-within{border-color:var(--ca-clay);box-shadow:0 0 0 2px #bc977961}
+.carta .ca-search input{height:48px;min-height:0;outline:0;flex:1;border:0;color:var(--ca-ink);min-width:0;background:none;border-radius:0;padding:0;box-shadow:none;-webkit-appearance:none;appearance:none}
+.carta input::placeholder,.carta textarea::placeholder{opacity:1;color:#60756c}
+.carta .ca-chips{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.carta .ca-chips button{font-size:.9375rem;padding:9px 15px;border-radius:23px;min-height:44px;background:white;border:1px solid #ccd8d2;color:var(--ca-ink);font-weight:600;letter-spacing:-.01em}
+.carta .ca-chips [aria-pressed="true"]{background:var(--ca-ink);color:white;border-color:transparent}
+.carta .ca-step{display:flex;align-items:center;gap:4px;flex:none;font-weight:700;font-size:1rem;white-space:nowrap}
+.carta .ca-step>span{min-width:24px;text-align:center}
+.carta .ca-step button{width:44px;height:44px;font-size:.9375rem;font-weight:600;min-height:44px;border-radius:12px;gap:3px}
+.carta .ca-step .ca-plus{background:var(--ca-ink);color:white}
+.carta .ca-step .ca-plus:has(.ca-add-label:not([hidden])){width:auto;padding:0 13px 0 8px}
+.carta .ca-step .ca-minus{background:#eef4f0;color:var(--ca-forest);border:1px solid #c8dbd2}
+.carta .ca-review{position:sticky;align-self:start;top:15px;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow-y:auto;background:white;border-radius:20px;border:1px solid var(--ca-line);box-shadow:0 7px 40px #124a3110;scrollbar-gutter:stable}
+.carta .ca-checkout,.carta .ca-receipt-body{padding:clamp(14px,1.6vw,22px)}
+.carta .ca-review-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.carta .ca-review .ca-back{display:none}
+.carta .ca-empty{display:flex;align-items:center;flex-direction:column;gap:12px;color:var(--ca-muted);padding:18px 0;text-align:center}
+.carta .ca-line{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid var(--ca-line);padding:9px 0}
+.carta .ca-line b{font-weight:600}
+.carta .ca-line small{display:table;font-size:.875rem;margin:6px 0}
+.carta .ca-unavailable{color:#8b271b!important;background:#fff1ed!important;box-shadow:none!important}
+.carta .ca-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0 19px}
+.carta .ca-form,.carta .ca-fields,.carta .ca-bars{border:none;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:13px}
+.carta .ca-field,.carta .ca-bars legend,.carta .ca-adult{font-weight:600;color:var(--ca-ink);font-size:.9375rem}
+.carta .ca-field{display:flex;flex-direction:column;gap:6px}
+.carta .ca-field small{color:var(--ca-muted);font-size:.86rem;font-weight:400;margin-left:6px}
+.carta .ca-field input,.carta .ca-field select,.carta .ca-field textarea{width:100%;background:#fff;padding:11px 12px;color:var(--ca-ink);font-weight:400;border:1px solid #a9bdb4;min-height:46px;min-width:0;border-radius:10px;appearance:none;-webkit-appearance:none;resize:vertical;box-shadow:none}
+.carta .ca-field select{padding-right:38px;text-overflow:ellipsis;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M4 7l6 6 6-6' fill='none' stroke='%23103d36' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center white}
+.carta .ca-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.carta .ca-bar{display:flex;align-items:center;position:relative;cursor:pointer;min-width:0}
+.carta .ca-bar input{display:block;cursor:pointer;position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+.carta .ca-bar span{display:flex;justify-content:center;align-items:center;min-height:46px;width:100%;border:1px solid #b8ccc5;border-radius:12px;font-weight:600}
+.carta .ca-bar input:checked+span{background:#e0f0e8;border:2px solid var(--ca-forest)}
+.carta .ca-bar input:checked+span::before{content:'✓';font-weight:700;margin-right:6px}
+.carta .ca-bar input:focus-visible+span{outline:3px solid #c4793f;outline-offset:2px}
+.carta .ca-adult{cursor:pointer;display:flex;gap:10px;line-height:1.4;align-items:flex-start;padding:10px;background:#f8f4e9;border-radius:10px;font-weight:500}
+.carta .ca-adult input{width:23px;height:23px;border-radius:4px;appearance:auto;-webkit-appearance:checkbox;flex:0 0 23px;margin:2px 0 0;accent-color:var(--ca-forest)}
+.carta .ca-warning{font-weight:600;color:#8e3324;line-height:1.4}
+.carta .ca-send{min-height:52px}
+.carta .ca-sticky-alert{margin:10px 0;padding:12px}
+.carta .ca-dock{display:none}
+.carta .ca-dialog{padding:0;margin:auto;background:white;box-shadow:0 15px 80px #143d3554;border:0;color:var(--ca-ink);border-radius:22px;position:fixed;inset:0;max-width:calc(100vw - 24px);width:min(490px,100%);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;font:inherit}
+.carta .ca-dialog:not([open]){display:none!important}
+.carta .ca-dialog::backdrop{background:rgba(5,33,25,.56)}
+.carta .ca-receipt-body{display:flex;gap:13px;align-items:stretch;flex-direction:column;position:relative;min-height:120px}
+.carta .ca-receipt-body ul{list-style:none;padding:0;margin:0}
+.carta .ca-receipt-body li{margin-bottom:5px}
+.carta .ca-receipt-body .ca-kicker{padding-right:48px;padding-top:6px;margin-bottom:0}
+.carta .ca-receipt-body h2{font-size:2rem;margin:0}
+.carta .ca-receipt-body .ca-destination{font-weight:600}
+.carta .ca-x{position:absolute;top:11px;right:11px}
+.carta .ca-progress{background:#e6f6ea;border-color:#badac4;color:var(--ca-ink);display:block}
+.carta .ca-progress p{font-weight:400;margin-top:4px}
+.carta .ca-progress b{font-size:1.12rem}
+.carta .ca-progress.ca-cancel{background:#fff0eb;border-color:#e9c8b1;color:#772b1f}
+.carta .ca-manual-help{padding:15px 20px;border-radius:14px;background:#eef5f0;margin-bottom:20px;border-left:4px solid var(--ca-forest)}
+.carta .ca-manual-help p{margin-top:4px}
+.carta.ca-recetas .ca-features{grid-template-columns:repeat(2,minmax(0,1fr))}
+.carta.ca-recetas .ca-card-body{text-align:left;align-items:flex-start}
+.carta.ca-recetas .ca-row{align-items:flex-start;padding-block:20px}
+.carta.ca-recetas .ca-art{padding-block:3px}
+.carta.ca-recetas .ca-art img{height:125px}
+.carta .ca-recipe-info p{font-size:1rem;color:var(--ca-muted);margin-top:6px}
+.carta .ca-recipe-info b{color:var(--ca-ink);font-weight:600;margin-right:4px}
+@media (hover:hover){
+ .carta .ca-primary:hover,.carta .ca-plus:enabled:hover{background:#1d6252}
+ .carta .ca-plain:hover,.carta .ca-minus:enabled:hover,.carta .ca-chips button[aria-pressed="false"]:hover{background:#f0f6f1;border-color:var(--ca-forest)}
+}
+@media(max-width:1120px){
+ .carta.ca-pedir .ca-card{grid-template-columns:minmax(70px,30%) 1fr}
+ .carta.ca-pedir .ca-card-body{padding:12px}
+ .carta .ca-chips button{padding-inline:12px}
+ .carta.ca-pedir .ca-layout{grid-template-columns:minmax(0,1fr) minmax(320px,35%)}
+ .carta .ca-section{gap:11px;letter-spacing:.08em}
+ .carta .ca-lists{gap:0 20px}
+}
+@media(max-width:980px){
+ .carta.ca-pedir{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ .carta.ca-pedir .ca-layout{display:block}
+ .carta.ca-pedir .ca-card{grid-template-columns:minmax(86px,33%) 1fr}
+ .carta .ca-review{display:none}
+ .carta .ca-dock{position:fixed;display:block;bottom:0;left:0;right:0;padding:11px max(14px,env(safe-area-inset-right)) calc(11px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(255,255,255,.97);border-top:1px solid var(--ca-line);box-shadow:0 -5px 22px #153d3812;z-index:20}
+ .carta .ca-dock button{width:min(100%,650px);display:flex;gap:15px;margin:auto;min-height:52px}
+ .carta .ca-count{display:inline-flex;justify-content:center;align-items:center;min-width:28px;height:28px;padding:0 6px;background:#ffebc3;color:var(--ca-ink);border-radius:50%;font-weight:700}
+ .carta .ca-sheet{margin-bottom:0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom);max-width:100%;width:min(100%,600px)}
+ .carta .ca-checkout{padding:0 18px 20px}
+ .carta .ca-review-head{position:sticky;top:0;background:white;z-index:1;padding-block:10px;border-bottom:1px solid var(--ca-line)}
+ .carta.ca-menu .ca-features.ca-f4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .carta.ca-menu .ca-lists,.carta.ca-recetas .ca-lists{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .carta .ca-add-more{min-height:48px}
+}
+@media(max-width:690px){
+ .carta{padding-inline:8px}
+ .carta.ca-menu .ca-features,.carta.ca-recetas .ca-features,.carta.ca-pedir .ca-features,.carta.ca-menu .ca-lists,.carta.ca-recetas .ca-lists,.carta.ca-menu .ca-features.ca-f4 {grid-template-columns:minmax(0,1fr)}
+ .carta .ca-menu-tools{gap:8px}
+ .carta .ca-menu-tools .ca-primary,.carta .ca-menu-tools .ca-plain{font-size:.94rem;padding-inline:12px;gap:6px}
+ .carta.ca-menu .ca-card,.carta.ca-pedir .ca-card{display:grid;grid-template-columns:minmax(86px,33%) 1fr}
+ .carta.ca-recetas .ca-card{display:grid;grid-template-columns:minmax(72px,25%) 1fr}
+ .carta .ca-card-body,.carta.ca-pedir .ca-card-body{align-items:flex-start;text-align:left;padding:14px;gap:5px}
+ .carta .ca-card-body h3{font-size:1.37rem}
+ .carta .ca-card-body .ca-ingredients,.carta .ca-card-body .ca-garnish{font-size:.96rem}
+ .carta .ca-chips{gap:6px}
+ .carta .ca-chips button{font-size:.91rem;padding-inline:12px}
+ .carta .ca-row h3{font-size:1.17rem}
+ .carta .ca-row p{font-size:.94rem}
+ .carta .ca-top{margin-bottom:15px}
+ .carta .ca-menu-tools .ca-start{flex-grow:1;max-width:230px}
+ .carta .ca-burst{width:77px}
+ .carta .ca-banner{padding-block:16px 23px}
+ .carta .ca-date{font-size:.79rem}
+ .carta .ca-section{margin:19px 0 12px}
+ .carta.ca-pedir .ca-section::before{display:none}
+ .carta .ca-filter{gap:8px}
+}
+@media(max-width:395px){
+ .carta .ca-menu-tools a svg{display:none}
+ .carta .ca-menu-tools .ca-start,.carta .ca-menu-tools .ca-print{padding-inline:10px}
+ .carta .ca-card-body,.carta.ca-pedir .ca-card-body{padding:12px}
+ .carta .ca-step{gap:3px}
+ .carta.ca-pedir .ca-card,.carta.ca-menu .ca-card{grid-template-columns:30% minmax(0,1fr)}
+ .carta .ca-step>span{min-width:18px}
+ .carta .ca-checkout{padding-inline:14px}
+ .carta .ca-line,.carta .ca-row{font-size:.95rem}
+ .carta .ca-query{font-size:1rem}
+}
+@media print {
+ @page {margin:11mm; size:A4 portrait}
+ body:has(.carta) :is(header,footer,nav,aside):not(.carta *){display:none!important}
+ html:has(.carta),body:has(.carta){background:#fff!important;padding:0!important;margin:0!important}
+ .carta{max-width:none!important;width:100%!important;margin:0!important;padding:0!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;color:#123d36}
+ .carta .ca-filters,.carta .ca-availability,.carta .ca-menu-tools,.carta button,.carta .ca-notice,.carta .ca-step,.carta .ca-dock,.carta .ca-review,.carta .ca-dialog{display:none!important}
+ .carta .ca-layout{display:block!important}
+ .carta.ca-menu .ca-banner{padding:4mm 2mm 5mm;background:#fff;gap:1.5mm;border:1pt solid #916133;color:#80542c;break-inside:avoid}
+ .carta .ca-banner h1{font-size:27pt;color:#153d36}
+ .carta .ca-banner .ca-sub{font-size:12pt}
+ .carta .ca-burst{height:8mm}
+ .carta .ca-date{font-size:9pt}
+ .carta .ca-section,.carta .ca-list .ca-section{font-size:10pt;margin:5mm 0 3mm;gap:3mm}
+ .carta.ca-menu .ca-features,.carta.ca-menu .ca-features.ca-f4{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5mm}
+ .carta.ca-menu .ca-card{display:grid;grid-template-columns:29% 1fr;break-inside:avoid;border-radius:8px}
+ .carta.ca-menu .ca-card-body{align-items:flex-start;text-align:left;padding:3mm;gap:1mm}
+ .carta.ca-menu .ca-art img{height:30mm}
+ .carta.ca-menu .ca-card h3{font-size:13pt}
+ .carta.ca-menu .ca-kind{font-size:8pt}
+ .carta.ca-menu .ca-card p{font-size:9pt;line-height:1.32}
+ .carta.ca-menu .ca-lists{grid-template-columns:repeat(3,minmax(0,1fr));gap:5mm}
+ .carta.ca-menu .ca-row{padding:1.6mm 0;break-inside:avoid}
+ .carta.ca-menu .ca-row h3{font-size:11pt;margin:0}
+ .carta.ca-menu .ca-row p{font-size:9pt;line-height:1.25;margin-top:1mm}
+ .carta .ca-end{font-size:15pt;margin-top:5mm}
+ .carta.ca-recetas .ca-features{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .carta.ca-recetas .ca-card{display:grid;grid-template-columns:25% 1fr;break-inside:avoid}
+ .carta.ca-recetas .ca-lists{display:block;columns:2;column-gap:7mm;break-before:page}
+ .carta.ca-recetas .ca-list .ca-section{break-after:avoid}
+ .carta.ca-recetas :is(p,.ca-recipe-info p,.ca-row p,.ca-manual-help){font-size:10pt;line-height:1.32}
+ .carta.ca-recetas .ca-row{padding-block:2mm}
+ .carta.ca-recetas h3{font-size:13pt}
+ .carta .ca-card-body,.carta .ca-row{break-inside:avoid}
+ .carta.ca-recetas .ca-lists .ca-row p{font-size:9.3pt;line-height:1.18;margin-top:3px}
+ .carta.ca-recetas .ca-lists .ca-row{padding-block:1.5mm}
+ .carta.ca-recetas .ca-lists .ca-section{margin-top:3mm}
+ .carta.ca-recetas .ca-lists .ca-row h3{font-size:12pt}
+}

@@ -1,0 +1,236 @@
+.ba-app {
+  --ba-ink:#103d36;
+  --ba-text:#193932;
+  --ba-muted:#546a63;
+  --ba-amber:#a76838;
+  --ba-line:#d9e0d8;
+  --ba-cream:#fbf8f1;
+  --ba-paper:#fffefa;
+  --ba-accent:#edf3ed;
+  --ba-rose:#9e3727;
+  --ba-round:17px;
+  color:var(--ba-text);
+  background:var(--ba-cream);
+  font:400 16px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  box-sizing:border-box;
+  width:100%;
+  max-width:1500px;
+  margin-inline:auto;
+  padding:clamp(14px,2.5vw,32px);
+  padding-bottom:max(30px,env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+  color-scheme:light;
+}
+.ba-app:fullscreen { max-width:none; padding:24px; height:100%; overflow:auto; }
+.ba-app *, .ba-app *::before, .ba-app *::after { box-sizing:border-box; }
+.ba-app [hidden] { display:none!important; }
+.ba-app :is(h1,h2,h3,p,ul,li) { margin:0; padding:0; }
+.ba-app :is(h1,h2,h3,p,li,button,summary,label) { overflow-wrap:anywhere; }
+.ba-app button, .ba-app input, .ba-app select { font:inherit; margin:0; }
+.ba-app :focus-visible { outline:3px solid #ae6628; outline-offset:3px; }
+.ba-app .ba-btn {
+  min-width:0; min-height:48px; border-radius:12px;
+  display:inline-flex; justify-content:center; align-items:center;
+  border:1px solid transparent; background:none; padding:10px 15px; gap:8px;
+  color:var(--ba-ink); line-height:1.22; font-weight:650; font-size:1rem;
+  text-align:center; letter-spacing:0; cursor:pointer;
+  touch-action:manipulation; user-select:none; -webkit-tap-highlight-color:transparent;
+  transition:background-color .12s, color .12s, box-shadow .12s;
+}
+.ba-app .ba-btn:disabled { cursor:not-allowed; opacity:.52; }
+.ba-app .ba-btn:active:not(:disabled) { box-shadow:inset 0 0 0 40px rgba(30,68,58,.11); }
+.ba-app .ba-square { padding:0; width:46px; height:46px; min-height:46px; flex:0 0 46px; }
+.ba-icon { display:block; width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.ba-top, .ba-tools, .ba-connection, .ba-finder, .ba-context, .ba-order-top, .ba-dialog .ba-modal-head, .ba-notice {
+  display:flex; align-items:center; gap:10px;
+}
+.ba-top, .ba-context, .ba-dialog .ba-modal-head, .ba-notice { justify-content:space-between; }
+.ba-top, .ba-connection, .ba-tools { flex-wrap:wrap; }
+.ba-app .ba-title {
+  font:400 clamp(34px,4.3vw,49px)/1.1 Georgia,serif;
+  letter-spacing:-.035em; color:var(--ba-ink);
+}
+.ba-app .ba-summary { margin-top:6px; font-size:16px; font-weight:560; font-variant-numeric:tabular-nums; }
+.ba-tools { gap:8px; }
+.ba-app .ba-tool, .ba-app .ba-secondary, .ba-app .ba-recipe {
+  background:var(--ba-paper); border-color:#cfd9d1;
+}
+.ba-app .ba-tool { font-size:15px; }
+.ba-app .ba-tool[aria-pressed=true] { background:#dcece1; border-color:#91b59e; }
+.ba-connection { margin-top:9px; font-size:14px; color:var(--ba-muted); }
+.ba-network { display:inline-flex; gap:7px; align-items:center; }
+.ba-network::before { content:""; width:9px; height:9px; border-radius:50%; background:#258260; }
+.ba-network.ba-down::before { background:var(--ba-rose); }
+.ba-network.ba-down, .ba-paused { color:#974323; font-weight:600; }
+.ba-warning, .ba-problem {
+  color:#842d22; background:#feece6; border-radius:12px;
+  padding:12px 14px; font-weight:600; margin-top:12px;
+}
+.ba-app .ba-problem { margin-top:12px; padding:12px 14px; }
+.ba-finder { margin:18px 0 10px; }
+.ba-field { flex:1; min-width:0; position:relative; }
+.ba-field .ba-icon { position:absolute; left:15px; top:50%; transform:translateY(-50%); color:var(--ba-muted); pointer-events:none; }
+.ba-app .ba-search, .ba-app .ba-input, .ba-app .ba-zone {
+  display:block; padding:10px 14px; min-height:48px; min-width:0;
+  font-size:16px; color:var(--ba-text); background-color:var(--ba-paper);
+  border:1px solid #c5d0c7; border-radius:13px; line-height:1.4;
+}
+.ba-app .ba-zone { padding-right:29px; font-weight:600; cursor:pointer; }
+.ba-app .ba-search, .ba-app .ba-input { width:100%; }
+.ba-app .ba-search { padding-left:45px; }
+.ba-app .ba-search::placeholder, .ba-app .ba-input::placeholder { color:#65766f; opacity:1; }
+.ba-filters { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; }
+.ba-filters.ba-courier { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.ba-app .ba-filter {
+  min-height:50px; padding:8px 6px; border-color:var(--ba-line);
+  background:#f2f2ea; gap:6px; font-size:15px; font-weight:600;
+}
+.ba-app .ba-filter[aria-pressed=true], .ba-app .ba-primary {
+  color:#fff; background-color:var(--ba-ink); border-color:var(--ba-ink);
+}
+.ba-count {
+  color:var(--ba-ink); background:#fff; display:inline-grid;
+  place-items:center; min-width:24px; height:24px; border-radius:20px;
+  padding-inline:6px; font-variant-numeric:tabular-nums; font-size:14px;
+}
+.ba-filter[aria-pressed=true] .ba-count { background:#cce8d9; }
+.ba-notice {
+  position:sticky; z-index:3; top:8px; margin:12px 0 0;
+  border-radius:13px; background:#ffebc3; color:#6b3710;
+  box-shadow:0 2px 8px rgba(108,72,23,.12);
+}
+.ba-app .ba-show { flex:1; text-align:left; justify-content:flex-start; font-size:16px; color:inherit; }
+.ba-app .ba-dismiss { color:inherit; }
+.ba-list {
+  margin-top:20px;
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(min(325px,100%),1fr));
+  align-items:stretch; gap:16px;
+}
+.ba-order {
+  --state:#2e6150; --tint:#ebf4ef;
+  display:flex; min-width:0; flex-direction:column; border-radius:var(--ba-round);
+  border:1px solid var(--ba-line); background:var(--ba-paper);
+  box-shadow:0 3px 8px rgba(20,48,38,.045); overflow:hidden;
+}
+.ba-s-nuevo { --state:#874619; --tint:#ffead3; border-color:#e4c7a7; }
+.ba-s-preparando { --state:#425c79; --tint:#e9eff6; }
+.ba-s-listo { --state:#0b6345; --tint:#d9f1df; border-color:#a1cab0; }
+.ba-s-camino { --state:#5f4a7f; --tint:#eee8f8; }
+.ba-s-entregado { --state:#485951; --tint:#e8eeea; }
+.ba-s-cancelado { --state:#943b30; --tint:#fae9e4; }
+.ba-order-top { padding:13px 17px; background:var(--tint); color:var(--state); line-height:1.2; }
+.ba-code { font-weight:750; font-size:22px; font-variant-numeric:tabular-nums; }
+.ba-state { font-size:15px; font-weight:650; }
+.ba-age { margin-left:auto; text-align:right; font-size:15px; font-weight:650; font-variant-numeric:tabular-nums; }
+.ba-order-body { padding:15px 17px 10px; flex:1; }
+.ba-context { font-size:14px; line-height:1.2; color:var(--ba-muted); }
+.ba-bar { font-weight:750; color:var(--ba-amber); text-transform:uppercase; letter-spacing:.11em; font-size:13px; }
+.ba-app .ba-place { margin-top:5px; font:bold 24px/1.22 Georgia,serif; letter-spacing:-.018em; color:var(--ba-ink); }
+.ba-app .ba-guest { margin-top:2px; font-size:18px; line-height:1.35; font-weight:560; }
+.ba-app .ba-items { margin-top:13px; list-style:none; }
+.ba-app .ba-line {
+  display:flex; gap:9px; align-items:center; padding:12px 0;
+  border-top:1px solid #e8ece6; line-height:1.25;
+}
+.ba-qty { font-size:19px; font-weight:750; font-variant-numeric:tabular-nums; align-self:flex-start; }
+.ba-desc { display:flex; gap:5px; flex-direction:column; align-items:flex-start; flex:1; min-width:0; }
+.ba-name { font-size:17px; font-weight:650; }
+.ba-badge {
+  display:inline-flex; font-size:13px; font-weight:650; letter-spacing:.01em;
+  border-radius:6px; line-height:1.3; padding:3px 8px;
+}
+.ba-alcohol { color:#7d411d; background:#fbecdc; }
+.ba-zero { color:#065649; background:#ddf2e9; }
+.ba-caution { color:#862920; background:#ffe9df; }
+.ba-app .ba-recipe { margin-left:auto; color:var(--ba-ink); background:#f6f7f0; border-color:#e2e6db; }
+.ba-app .ba-note {
+  background:#f9efdb; color:#68441f; white-space:pre-wrap;
+  margin:2px 0 9px; border-left:3px solid #b98146; border-radius:0 9px 9px 0;
+  padding:10px 12px; font-size:16px;
+}
+.ba-app .ba-runner { padding:9px 0; color:#4d3c69; font-weight:650; }
+.ba-actions { display:grid; gap:6px; padding:0 17px 15px; }
+.ba-app .ba-primary, .ba-app .ba-danger { width:100%; min-height:52px; padding:13px 12px; }
+.ba-app .ba-cancel { color:#943e29; min-height:44px; font-size:15px; }
+.ba-app .ba-danger { background:var(--ba-rose); color:#fff; }
+.ba-empty { text-align:center; padding:55px 12px; color:var(--ba-muted); }
+.ba-app .ba-empty-heading, .ba-app .ba-dialog-title { font:400 27px/1.24 Georgia,serif; color:var(--ba-ink); }
+.ba-app .ba-empty-hint { margin:10px auto 22px; max-width:56ch; }
+.ba-app .ba-dialog {
+  margin:auto; padding:0; border:0; border-radius:20px;
+  width:min(500px,calc(100vw - 24px)); max-width:100%;
+  max-height:calc(100vh - 38px); max-height:calc(100dvh - 38px);
+  background:var(--ba-paper); color:var(--ba-text);
+  box-shadow:0 22px 95px rgba(5,29,23,.28);
+  overscroll-behavior:contain; overflow:auto;
+}
+.ba-dialog::backdrop { background:rgba(8,35,30,.54); }
+.ba-modal { padding:0 22px 22px; }
+.ba-modal-head {
+  position:sticky; z-index:1; top:0; background:var(--ba-paper);
+  padding:17px 0 12px; border-bottom:1px solid var(--ba-line);
+}
+.ba-modal-body { margin-top:15px; }
+.ba-app .ba-destination { font-size:18px; font-weight:650; }
+.ba-app .ba-label { display:block; font-weight:650; margin:12px 0 6px; }
+.ba-app .ba-previous { margin-top:6px; padding:7px 10px; background:var(--ba-accent); }
+.ba-app .ba-reminder, .ba-app .ba-check { display:flex; gap:11px; align-items:flex-start; margin:14px 0; padding:12px; border-radius:11px; background:#f2efe4; font-size:16px; }
+.ba-app .ba-check { font-weight:570; cursor:pointer; color:#663817; background:#fff0df; }
+.ba-app .ba-tick { width:25px; height:25px; flex:0 0 25px; cursor:pointer; accent-color:var(--ba-ink); }
+.ba-form .ba-primary, .ba-form .ba-danger { margin-top:12px; }
+.ba-recipe-pane + .ba-recipe-pane { border-top:1px solid var(--ba-line); }
+.ba-recipe-name { font-size:17px; font-weight:650; padding:14px 4px; cursor:pointer; }
+.ba-method { padding-bottom:9px; }
+.ba-app .ba-subhead { margin:17px 0 3px; font-size:16px; color:var(--ba-ink); font-weight:700; }
+.ba-app .ba-detail { font-size:17px; line-height:1.48; }
+@media (hover:hover) {
+  .ba-app .ba-btn:hover:not(:disabled) { box-shadow:inset 0 0 0 60px rgba(15,62,49,.06); }
+  .ba-app .ba-primary:hover:not(:disabled) { background:#21594b; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ba-arrived { animation:ba-received 2.4s ease-out 2; }
+  @keyframes ba-received {
+    0%, 45% { box-shadow:0 0 0 3px #c18137,0 5px 14px rgba(94,65,29,.16); }
+    100% { box-shadow:0 0 0 0 transparent; }
+  }
+}
+@media(max-width:990px) {
+  .ba-filters { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ba-filters.ba-courier { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(max-width:690px) {
+  .ba-app { padding-inline:13px; }
+  .ba-app:fullscreen { padding-inline:13px; }
+  .ba-top { gap:14px; }
+  .ba-tools { gap:6px; width:100%; }
+  .ba-app .ba-tool { font-size:14px; padding:9px 10px; gap:6px; min-height:46px; }
+  .ba-app .ba-tool:not(.ba-square) { flex:auto; }
+  .ba-app .ba-summary { font-size:15px; }
+  .ba-app .ba-filter { font-size:14px; min-height:47px; }
+  .ba-filters, .ba-filters.ba-courier { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ba-list { gap:12px; margin-top:15px; }
+  .ba-finder { gap:7px; margin-top:14px; }
+  .ba-app .ba-zone { max-width:43%; padding-inline:8px 16px; }
+  .ba-app .ba-place { font-size:23px; }
+  .ba-modal { padding-inline:16px; }
+}
+@media(max-width:380px) {
+  .ba-app .ba-tool:not(.ba-square) .ba-icon { display:none; }
+  .ba-app .ba-tool { font-size:14px; padding-inline:7px; }
+  .ba-app .ba-state, .ba-app .ba-age { font-size:14px; }
+}
+
+.ba-spot { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.ba-where { flex:1; min-width:0; }
+.ba-app .ba-map { flex:none; font-size:14px; padding:10px; min-height:46px; margin-top:4px; border-color:#d3e0d8; background:#eef5ee; gap:5px; }
+.ba-map .ba-icon { width:18px; height:18px; }
+/* Evita que WebKit reduzca el selector nativo a una línea sin espacio táctil. */
+.ba-app .ba-zone {
+  -webkit-appearance:none; appearance:none; height:48px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ba-ink) 50%),linear-gradient(135deg,var(--ba-ink) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 51%,calc(100% - 11px) 51%;
+  background-repeat:no-repeat; background-size:5px 5px;
+}
+@media(max-width:690px) {
+  .ba-app .ba-zone { padding-inline:9px 25px; font-size:16px; max-width:52%; }
+}
