@@ -54,81 +54,152 @@ function info(r){
  if(transit)detail+=` · Por recibir ${qty(r,transit)}`;
  return {state,label,buy,detail,actual,base,n,decision,received,ordered,transit,need,left};
 }
-const host=document.createElement('div');host.className='supplies';root.replaceChildren(host);
-const $=s=>host.querySelector(s);
-const reminder='Cristalería confirmada. Del ron blanco disponible, apartar una botella por barra.',
-finishes=items.flatMap(r=>r.finishes||[]).filter(f=>!f.gate||config[f.gate]!==false);
-function totals(){
- if(inv){
-  const rs=items.filter(stock),sumQ=fn=>num(sum(rs,fn));
-  if(rs.length)return `<div class="su-tally"><strong>${sumQ(r=>r.initial)} envases declarados</strong><span>${rs.filter(r=>info(r).actual!=null).length} de ${rs.length} referencias contadas</span></div>`+(rs.every(r=>r.plan)?`<div class="su-plans">Apertura sugerida ${['Edén','Caney','Brindis','Reserva'].map((n,i)=>`<span><b>${sumQ(r=>i<2?r.plan[i]:i===2?r.brindis||0:r.plan[2]-(r.brindis||0))}</b> ${n}</span>`).join('')}</div>`:'');
- }
- const buy=items.filter(r=>info(r).buy),verify=items.filter(r=>['check','partial','decide'].includes(info(r).state)),priced=buy.filter(r=>valid(r.price));
- const nums=['USD','Bs'].map(u=>{
-  const rs=priced.filter(r=>(r.currency||'USD')===u);
-  return rs.length?`${u} ${sum(rs,r=>r.price*info(r).left).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2})}`:'';
- }).filter(Boolean);
- return `<div class="su-tally">${glass?`<strong>${items.filter(r=>info(r).actual!==null).length} de ${items.length} referencias contadas</strong><span>${buy.length} por conseguir</span>`:`<strong>${buy.length} ${buy.length===1?'renglón pendiente':'renglones pendientes'}</strong><span>${verify.length} por verificar</span>`}</div>${priced.length?`<p class="su-budget">${priced.length===buy.length?'Por comprar':'Presupuesto parcial'} <b>${nums.join(' + ')}</b> · ${priced.length} de ${buy.length} renglones con precio</p>`:''}`;
-}
-const intro=inv?'Cuenta las existencias iniciales antes de sumar entregas nuevas. En depósito incluye lo separado para el brindis. El reparto es una propuesta.':glass?'Cristalería confirmada. Puedes registrar aquí el reparto por barra y depósito. Las metas son orientativas.':'El pedido incluye espumante y refresco adicionales. Registra lo que encargues y lo que recibas para evitar duplicados.';
-host.innerHTML=`<div class="su-intro"><h1>${title}</h1><p>${intro}</p>${shop&&reminder?`<p class="su-aside">${esc(reminder)}</p>`:''}</div><div data-tally></div>
-<div class="su-actions"><button type="button" class="su-primary" data-act="copy">${shop?'Copiar pendientes':'Copiar resumen'}</button><button type="button" data-act="refresh">Actualizar</button><button type="button" data-act="print">Imprimir</button></div>
-${shop&&finishes.length?`<details class="su-garnish"><summary>Decoración de los tragos</summary><dl>${finishes.map(f=>`<div><dt>${esc(f.name)}</dt><dd>${esc(f.detail)}</dd></div>`).join('')}</dl></details>`:''}
-<div class="su-search"><label>Buscar<input type="search" placeholder="Producto"></label><label>Grupo<select aria-label="Filtrar el grupo"></select></label></div>
-<div data-tabs class="su-filters" aria-label="Estado"></div><div data-status role="status" aria-live="polite"></div><div data-list></div>`;
-const list=$('[data-list]'),status=$('[data-status]'),search=$('input[type=search]'),sel=$('.su-search select');
-function group(r){
- const c=info(r);if(!shop)return r.category;
- if(addition(r)&&c.buy)return 'Bebidas adicionales';
- if(addition(r)&&c.state==='decide')return 'Refuerzo · confirmar cantidades';
- if(c.buy)return c.state==='rent'?'Completar o alquilar':'Comprar ahora';
- if(c.transit)return 'Verificar entregas';
- if(c.state==='decide')return 'Confirmar antes de comprar';
- if(['skip','off'].includes(c.state))return 'No comprar';
- if(c.state==='done')return 'Ya cubierto';
- return r.category;
-}
-function match(r){
- if(cat!=='all'&&cat!==r.category||query&&!fold([r.name,r.category,r.unit].join(' ')).includes(fold(query)))return false;
- const c=info(r);return {buy:c.buy,check:['check','partial','decide','source'].includes(c.state),stock:stock(r),glass:isGlass(r),diff:c.state==='diff',transit:c.transit>0,done:c.state==='done',all:true}[scope];
-}
-function card(r){
- const c=info(r),edit=active===r.id,meta=r.plan&&!shop;
- return `<article class="su-row ${edit?'su-current':''}" data-row="${esc(r.id)}">
- <button type="button" class="su-line" data-edit="${esc(r.id)}" aria-expanded="${edit}">
- <span class="su-name"><strong>${esc(r.name)}</strong><small>${esc(c.detail)}</small></span>
- <span class="su-amount"><b>${esc((addition(r)?formatExtra:qty)(r,c.buy?c.left:r.target))}</b><small>${c.buy?(addition(r)?'Por encargar':'Faltante'):addition(r)?'Adicional':stock(r)?'Declarado':r.kind==='pedido'?'Pedido':'Meta'}</small></span>
- <span class="su-tag su-${c.state}">${esc(c.label)}</span><span class="su-icon" aria-hidden="true">${edit?'−':'+'}</span></button>
- ${meta?`<div class="su-proposal"><em>Propuesta</em> ${places.map((name,i)=>`${name} ${num(r.plan[i])}`).join(' · ')}${r.brindis?` · ${num(r.brindis)} para brindis en depósito`:''}</div>`:''}
- ${!edit&&shop&&!r.confirmada&&['pedido','opcional','revision'].includes(r.kind)?`<p class="su-short">${esc(r.note)}</p>`:''}
- ${!edit&&c.n?`<div class="su-proposal"><em>Conteo inicial</em> ${places.map((name,i)=>`${name} ${valid(r[areas[i]])?num(r[areas[i]]):'—'}`).join(' · ')}</div>`:''}
- ${!edit&&inv&&addition(r)&&item(r.baseId)&&c.state!=='skip'?('<p class="su-short">Declarado inicialmente · '+esc(qty(r,item(r.baseId).initial))+' · Recibido adicional · '+esc(qty(r,c.received))+' · Total con recepciones · '+esc(qty(r,item(r.baseId).initial+c.received))+'</p>'):''}
- ${edit?markup(r):''}</article>`;
-}
-function render(){
- const cats=Array.from(new Set(items.map(r=>r.category)));
- if(!cats.includes(cat))cat='all';
- sel.innerHTML='<option value="all">Todos los grupos</option>'+cats.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
- sel.value=cat;$('[data-tally]').innerHTML=totals();
- const tabs={all:'Todo',...(inv?{stock:'Bebidas',glass:'Cristalería',diff:'Diferencias'}:{}),buy:shop?'Por comprar':'Faltantes',check:'Por verificar',transit:'Por recibir',done:'Cubierto'};
- $('[data-tabs]').innerHTML=Object.entries(tabs).map(([k,t])=>`<button type="button" data-scope="${k}" aria-pressed="${scope===k}">${t}</button>`).join('');
- draw();
-}
-function draw(){
- const groups=new Map(),priority=['Bebidas adicionales','Refuerzo · confirmar cantidades','Comprar ahora','Completar o alquilar','Verificar entregas','Confirmar antes de comprar'];
- for(const r of items.filter(match)){const name=group(r);if(!groups.has(name))groups.set(name,[]);groups.get(name).push(r)}
- const rank=n=>priority.includes(n)?priority.indexOf(n):n==='Ya cubierto'?10:n==='No comprar'?11:5;
- const seq=[...groups];if(shop)seq.sort((a,b)=>rank(a[0])-rank(b[0]));
- list.innerHTML=seq.map(([name,rows])=>`<section class="su-section"><h2>${esc(name)} <span>${rows.length}</span></h2>${rows.map(card).join('')}</section>`).join('')||'<p class="su-empty">No hay productos con estos filtros.</p>';
- editor=$('.su-editor'); if(editor)review();
-}
 
-
+let needsSync=false;
+const local=api.kind==='static',demo=api.kind==='demo'||new URLSearchParams(location.search).get('prueba')==='1',remote=!demo&&!local;
+const host=document.createElement('div');host.className='supplies su-'+view;root.replaceChildren(host);
+const $=s=>host.querySelector(s),$$=s=>Array.from(host.querySelectorAll(s)),where=local&&!demo?'Guardado en este dispositivo':demo?'Prueba en este navegador':api.kind==='lan'?'Lista compartida por wifi':'Lista compartida con el equipo';
+const done=r=>r.listo??['done','skip','off'].includes(info(r).state);
+const automatic=r=>['done','skip','off'].includes(info(r).state);
+const groupMap=[
+ ['pedido','Pedido principal','bag','Comprar solo lo pendiente'],
+ ['agua','Agua y hielo','drop','Verifica lo disponible antes de comprar'],
+ ['opciones','Opciones de la carta','cocktail','Confirma si se van a servir'],
+ ['adornos','Servilletas y decoración','leaf','Revisa los materiales disponibles'],
+ ['frio','Frío y montaje','cold','Comprueba que todo funcione'],
+ ['barra','Utensilios y servicio','tools','Revisa ambas barras'],
+ ['limpieza','Limpieza','clean','Comprueba los dos puestos'],
+ ['equipos','Equipos y conexión','tablet','Prueba las pantallas antes de abrir'],
+ ['vasos','Cristalería y vasos','cup','Cristalería confirmada']
+];
+const names={'Agua y hielo':'agua','Opciones de la carta':'opciones','Identificación y decoración':'adornos','Frío y montaje':'frio','Preparación y servicio':'barra','Limpieza y operación':'limpieza','Pedidos y respaldo':'equipos','Cristalería y vasos':'vasos'};
+const stockGroups=[...new Set(items.filter(stock).map(r=>r.category))].map((k,i)=>['stock'+i,k,'bottle','Inventario declarado']);
+const orderGroups=[...stockGroups,...groupMap];
+const category=r=>stock(r)?stockGroups.find(g=>g[1]===r.category)?.[0]||'stock0':names[r.category]||'pedido';
+function orderedItems(){
+ const result=items.slice().sort((a,b)=>Number(addition(b))-Number(addition(a)));
+ return orderGroups.map(g=>({key:g[0],title:g[1],art:g[2],text:g[3],rows:result.filter(r=>category(r)===g[0])})).filter(x=>x.rows.length)
+}
+const shortNames={'mas-espumante':'Mionetto Prosecco','mas-refresco':'Coca-Cola','marcadores':'Distintivos sin alcohol','rotulos':'Etiquetas resistentes al agua','sin-alcohol':'Vasos sin alcohol de 350 ml','tequila':'Tequila','tajin':'Tajín','sidra':'Sidra de manzana 0,0 %','hielo-frio':'Hielo para enfriar envases','hielo-vasos':'Hielo para bebidas','vasos-exterior':'Vasos para exteriores','jarras-sin':'Jarras sin alcohol de 1 L','jarras-ron':'Jarras con tapa de 2,5 L','hielera-vasos':'Recipientes de hielo con tapa','coordinacion':'Equipo central y cargador'};
+const label=r=>shortNames[r.id]||r.name;
+const icoPaths={
+ search:'<circle cx="10.4" cy="10.4" r="6.75"/><path d="m16 16 5 5"/>',
+ more:'<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></g>',
+ close:'<path d="m6 6 12 12M6 18 18 6"/>',
+ check:'<path d="m5 12 4.5 4.5L19 7"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 16.4v-5.6M12 7.2v.3"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',
+ filter:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/>',
+ copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/>',
+ share:'<rect x="4" y="9" width="16" height="12" rx="3"/><path d="M12 14V3m-4 4 4-4 4 4"/>',
+ bag:'<path d="M5 7h14l1 14H4L5 7Z"/><path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4"/>',
+ cup:'<path d="M8 3h8l1.2 7A5.3 5.3 0 0 1 12 16a5.3 5.3 0 0 1-5.2-6ZM12 16v5m-4 0h8M7.4 9h9.2"/>',
+ drop:'<path d="M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12ZM8.5 14a3.5 3.5 0 0 0 3.5 3.5"/>',
+ cocktail:'<path d="M3 6h18L12 16ZM12 16v5m-4 0h8M7 10h10M18 2l-7 9"/>',
+ leaf:'<path d="M3 21l12-12M6 18C1 9 9 5 21 3c-1 11-4 19-15 15Z"/>',
+ cold:'<path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M4 11l3-2-1-4m12 0-1 4 3 2M4 13l3 2-1 4m12 0-1-4 3-2"/>',
+ tools:'<path d="M4 3h10l-1 4H5L4 3Zm1 4 1 14h6l1-14m6-4v13m2 2c0 4-4 4-4 0s4-4 4 0Z"/>',
+ clean:'<path d="M9.5 6c0 5 1.5 7 6.5 7-5 0-6.5 2-6.5 8 0-6-2-8-7-8 5 0 7-2 7-7ZM18 2c0 3 1 4 4 4-3 0-4 1-4 4 0-3-1-4-4-4 3 0 4-1 4-4Z"/>',
+ tablet:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 19h2"/>',
+ bottle:'<path d="M10 3h4v5c0 3 3 3 3 6v7H7v-7c0-3 3-3 3-6Zm0 3h4m-7 9h10"/>',
+ team:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20v-2a6 5 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m1 3c3 0 4 2 4 4v2"/>',
+ refresh:'<path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/>',
+ print:'<path d="M7 8V3h10v5M7 18H3V8h18v10h-4M7 14h10v7H7Zm10-3h1"/>',
+ up:'<path d="M12 20V4m-6 6 6-6 6 6"/>',
+ back:'<path d="M5 9h10a5 5 0 0 1 0 10h-3M9 4 4 9l5 5"/>'
+};
+const icon=(k,size=21)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${icoPaths[k]||''}</svg>`;
+const garland=`<svg class="su-drawing" viewBox="0 0 160 102" fill="none" aria-hidden="true">
+ <defs><linearGradient id="su-fizz" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#edb260"/><stop offset=".65" stop-color="#f4d9a3"/><stop offset="1" stop-color="#db9441"/></linearGradient></defs>
+ <g stroke="#f4cea1" stroke-width="1.3" stroke-linecap="round">
+ <path d="m77 4 1 9m-14-5 6 7M93 8l-6 7m-38 2H36m7-7v14m78 49h17m-8-8v16M96 89h8m-4-4v8m-81-42h11m-5.5-6v12"/><path opacity=".55" d="m40 14 6 6m0-6-6 6m83 48 13 11m0-11-13 11"/>
+ </g>
+ <g fill="#f7d79a"><circle cx="28" cy="78" r="1.6"/><circle cx="120" cy="13" r="1.8"/><circle cx="130" cy="49" r="1.3"/><circle cx="18" cy="30" r="1.1"/></g>
+ <g transform="rotate(19 59 56)">
+ <path d="M47 26h25c-1 32-5 38-12.5 38S48 58 47 26Z" fill="#ffffff" fill-opacity=".1" stroke="#ebf6e6" stroke-width="1.7"/>
+ <path d="M49.5 38q10-4 20 0c-1 18-5 23-10 23s-9-6-10-23Z" fill="url(#su-fizz)"/>
+ <path d="M60 64v22m-10 2q10-4 20 0H50ZM51 30l1 13" stroke="#eff9ef" stroke-width="1.65" stroke-linecap="round"/>
+ <g fill="white"><circle cx="56" cy="41" r="1.3"/><circle cx="62" cy="47" r="1.2"/><circle cx="59" cy="54" r="1.2"/></g></g>
+ <g transform="rotate(-22 96 54)">
+ <path d="M84 25h25c-1 32-5 38-12.5 38S85 57 84 25Z" fill="#ffffff" fill-opacity=".1" stroke="#f5ffef" stroke-width="1.7"/>
+ <path d="M86.6 37q11 5 19.8 0c-1.3 18-5 23-10 23s-8.6-6-9.8-23Z" fill="url(#su-fizz)"/>
+ <path d="M96 63v22m-10 2q10-4 20 0H86ZM88 29l1 13" stroke="#eff9ef" stroke-width="1.65" stroke-linecap="round"/>
+ <g fill="white"><circle cx="99" cy="43" r="1.1"/><circle cx="94" cy="48" r="1.45"/><circle cx="97" cy="54" r="1.2"/></g></g>
+</svg>`;
+let folded=new Set(),filter='all',sending=new Set(),syncing=false,stamp=0,pollTimer=null,timer=null,undo=null,sheetType='',lastOpener=null;
+const countDone=rows=>rows.reduce((n,r)=>n+Number(done(r)),0);
+const inProgress=()=>pending||sending.size;
+const overview=()=>({total:items.length,ready:countDone(items),left:items.filter(r=>!done(r)).length});
+const closeButton=`<button type="button" class="su-round" data-act="close" aria-label="Cerrar">${icon('close')}</button>`;
+const modeLine=demo?`${icon('tablet',16)} Demostración en este navegador`:local?`${icon('tablet',16)} <span>Se guarda en este navegador</span><a href="${esc(api.url('compras'))}" aria-label="Abrir la lista compartida del equipo">${icon('team',17)} En equipo</a>`:`${icon('team',17)} <span>${where}</span>`;
+const filtersList={all:'Todos los estados',buy:'Por comprar',check:'Por verificar',transit:'Por recibir',...(inv?{stock:'Bebidas en inventario',diff:'Diferencias de conteo',glass:'Cristalería'}:{})};
+host.innerHTML=`
+ <div class="su-wrap">
+ <aside class="su-rail">
+  <div class="su-top">
+   <h1>${title}</h1>
+   <div class="su-tools"><button type="button" class="su-round" data-act="search" aria-label="Buscar producto" aria-expanded="false">${icon('search')}</button><button type="button" class="su-round" data-act="more" aria-label="Más opciones">${icon('more',23)}</button></div>
+  </div>
+  <div class="su-sync">${modeLine}</div>
+  <div class="su-progress" data-tally>
+    ${garland}
+    <p class="su-date">31 DIC · ${shop?'PREPARATIVOS':glass?'CRISTALERÍA':'INVENTARIO'}</p>
+    <div class="su-total" aria-live="polite" aria-atomic="true"></div>
+    <div class="su-track" role="progressbar" aria-label="Avance de la lista" aria-valuemin="0" aria-valuemax="${items.length}"><span></span></div>
+    <div class="su-total-foot"></div>
+  </div>
+  <div class="su-data-brief"></div>
+  <div class="su-helpline">Toca la fila para marcarla o ${icon('info',16)} para ver detalles.</div>
+  <div class="su-footer">
+   <button type="button" data-act="copy" class="su-primary">${icon('copy',19)}<span>${shop?'Copiar pendientes':'Copiar resumen'}</span></button>
+   <button type="button" data-act="filter" aria-label="Filtrar la lista" class="su-secondary">${icon('filter',19)} <span>Filtrar</span></button>
+  </div>
+  <div class="su-side-links">
+   <button type="button" data-act="advance">${icon('share',18)} Copiar avance</button>
+   ${shop?`<button type="button" data-act="decor">${icon('leaf',18)} Decoración de los tragos</button>`:''}
+   <button type="button" data-act="print">${icon('print',18)} Imprimir lista</button>
+  </div>
+ </aside>
+ <div class="su-work">
+  <div class="su-bar">
+    <div class="su-find" hidden><label class="su-findfield">${icon('search')}<input type="search" autocomplete="off" placeholder="Buscar un producto" aria-label="Buscar producto"></label><button type="button" data-act="search" aria-label="Cerrar búsqueda" class="su-round">${icon('close')}</button></div>
+    <nav class="su-tabs" aria-label="Ver por avance" data-tabs>${[['all','Todo'],['pending','Pendientes'],['done','Listos']].map(([v,t])=>`<button type="button" data-scope="${v}" aria-pressed="${v===scope}">${t} <span></span></button>`).join('')}</nav>
+    <div class="su-active-filters" hidden></div>
+    <div class="su-alert" data-status role="status" hidden></div>
+  </div>
+  <div data-list></div>
+  <div class="su-end"><button type="button" class="su-link" data-act="top">${icon('up',17)} Volver al inicio</button></div>
+ </div>
+ </div>
+ <div class="su-feedback" role="status" aria-live="polite" hidden></div>
+ <dialog class="su-sheet" aria-labelledby="su-heading"></dialog>`;
+const list=$('[data-list]'),status=$('[data-status]'),search=$('.su-find input'),sheet=$('.su-sheet'),feedback=$('.su-feedback');
+const queryKey=r=>fold([r.name,r.category,r.unit,label(r),r.id==='mas-espumante'?'espumante prosecco cajas':'',r.id==='mas-refresco'?'refresco gaseosa coca cola':'',r.id==='yerbabuena'?'hierbabuena':''].join(' '));
+const extraSummary=(r,n)=>r.id==='mas-espumante'&&n%6===0&&n>0?`${num(n/6)} ${n===6?'caja':'cajas'}`:qty(r,n);
+function hint(r,c){
+ if(stock(r))return c.detail;
+ if(c.transit)return `Por recibir · ${qty(r,c.transit)}`;
+ if(c.state==='skip'||c.state==='off')return c.label;
+ if(c.received>0)return `Recibido · ${qty(r,c.received)}`+(c.buy?' · falta completar':'');
+ if(r.confirmada)return c.actual!==null||c.n>0?c.detail:r.listo===false?'Revisar el reparto':'Confirmada';
+ if(c.state==='partial')return c.detail;
+ if(c.state==='done')return 'Cantidad cubierta';
+ if(c.state==='rent')return 'Conseguir o alquilar';
+ const special={
+ 'mas-espumante':r.target%6===0?'6 botellas de 750 ml por caja':'Botellas de 750 ml',
+ 'mas-refresco':`2 L cada una · ${num(2*r.target)} L en total`,
+ 'agua':'Meta · incluye agua para los tragos','hielo-vasos':'11 bolsas de 5 kg','hielo-frio':'Solo si las neveras no alcanzan',
+ 'tequila':'750 ml · si se sirve la Toronja','tajin':'60 g · para el borde del vaso','sidra':'750 ml · opcional para el brindis',
+ 'marcadores':'Para identificar los vasos sin alcohol','rotulos':'Incluir dos marcadores','tablet':'Con cargador, una por barra'
+ };
+ if(special[r.id])return special[r.id];
+ return c.state==='buy'&&r.kind!=='pedido'?'Falta por comprar':c.state==='check'&&r.kind!=='equipo'?'Verificar existencias':''
+}
 function markup(r){
  const input=(key,name)=>`<label>${esc(name)}<input type="text" inputmode="${r.decimal||key==='price'?'decimal':'numeric'}" name="${key}" autocomplete="off" placeholder="Sin dato" maxlength="12" value="${valid(r[key])?esc(String(r[key]).replace('.',',')):''}"></label>`;
  const pick=(key,name,opts,d)=>`<label>${name}<select name="${key}">${Object.entries(opts).map(([v,label])=>`<option value="${v}" ${(r[key]||d)===v?'selected':''}>${label}</option>`).join('')}</select></label>`;
  const c=info(r);
- return `<form class="su-editor" novalidate><fieldset><legend>${stock(r)?'Inventario inicial':addition(r)?'Refuerzo adicional':r.kind==='pedido'?'Cantidad pedida':'Meta propuesta'} · ${esc(qty(r,r.target))}</legend>
+ return `<form class="su-editor" novalidate><fieldset><legend>${stock(r)?'Inventario inicial':addition(r)?'Refuerzo adicional':r.kind==='pedido'?'Cantidad prevista':'Meta orientativa'} · ${esc(qty(r,r.target))}</legend>
  <p>${esc(r.note)}</p>
  ${addition(r)?input('target','Botellas adicionales') :''}
  ${option(r)&&c.state!=='off'?pick('decision',addition(r)?'¿Se confirma la cantidad? ':'¿Se necesita? ',{pendiente:'Por decidir',si:'Sí, incluir',no:'No hace falta'},'pendiente'):''}
@@ -173,114 +244,311 @@ function review(){
   if(order){order.disabled=!c.buy;editor.querySelector('[data-act=receive]').disabled=!c.transit;}
  }catch(e){dirty=true;el.classList.add('su-invalid');el.textContent=e.message}
 }
-function summary(){
- const lines=[title.toUpperCase()],rs=shop?items:items.filter(match);
- if(shop&&reminder)lines.push(reminder);
- const block=(name,rows,fn)=>{
-  if(rows.length)lines.push('',name,...rows.map(r=>'• '+fn(r,info(r))));
- };
+
+const stages=r=>{
+ const c=info(r);
+ return {all:true,buy:!done(r)&&c.buy,check:!done(r)&&!c.buy&&!c.transit,transit:!done(r)&&c.transit>0,stock:stock(r),diff:c.state==='diff',glass:isGlass(r)}
+};
+const hasFilter=()=>cat!=='all'||filter!=='all'||!!query;
+const match=(r,ignoreScope=false)=>(cat==='all'||category(r)===cat)&&stages(r)[filter]&&(!query||queryKey(r).includes(fold(query)))&&(ignoreScope||scope==='all'||done(r)===(scope==='done'));
+const finishes=()=>items.flatMap(r=>r.finishes||[]).filter(f=>!f.gate||config[f.gate]!==false);
+const plan=r=>r.plan&&!shop?`<div class="su-proposal"><b>Reparto sugerido</b> ${places.map((name,i)=>name+' '+num(r.plan[i])).join(' · ')}${r.brindis?' · '+num(r.brindis)+' para el brindis en depósito':''}</div>`:'';
+function numberText(r,c){
+ const n=c.buy?c.left:r.target;
+ if(r.id==='yerbabuena')return num(n)+(n===1?' manojo':' manojos');
+ return addition(r)?extraSummary(r,n):qty(r,n);
+}
+function card(r){
+ const c=info(r),on=done(r),busy=sending.has(r.id),id=esc(r.id),name=esc(label(r));
+ const small=busy?'Guardando…':r.listo===true?'Listo':r.listo===false&&automatic(r)?'Volver a revisar':c.state==='transit'?'Encargado · '+qty(r,c.transit)+' por recibir':r.id==='yerbabuena'&&!c.received&&!c.transit?'Manojos grandes':hint(r,c);
+ const amount=numberText(r,c);
+ const caption=c.buy&&c.left!==r.target?'Por comprar':stock(r)?'Declarado':r.confirmada?'Meta':(!on&&c.buy&&category(r)!=='pedido')?'Comprar':'';
+ return `<div class="su-row${on?' su-isdone':''}" data-row="${id}" data-state="${c.state}" ${busy?'aria-busy="true"':''}>
+  <label class="su-check"><input type="checkbox" data-mark="${id}" aria-label="${name} · ${esc(amount)}" ${on?'checked':''} ${busy?'disabled':''}>
+   <span class="su-tick">${icon('check',19)}</span>
+   <span class="su-name"><strong>${name}</strong>${small?`<small>${esc(small)}</small>`:''}</span>
+   <span class="su-amount"><b>${esc(amount)}</b>${caption?`<small>${caption}</small>`:''}</span>
+  </label>
+  <button type="button" class="su-round su-detail" data-edit="${id}" aria-label="Detalles de ${name}" aria-haspopup="dialog">${icon('info',21)}</button>
+ </div>`
+}
+function totals(){
+ const {ready,left,total}=overview(),pct=total?Math.round(100*ready/total):0;
+ const progress=$('.su-track');
+ progress.setAttribute('aria-valuenow',ready);progress.setAttribute('aria-valuetext',ready+' de '+total+' listos');
+ progress.firstElementChild.style.width=pct+'%';
+ const totalLine=`<b>${ready}</b> de ${total} listos`;
+ if($('.su-total').innerHTML!==totalLine)$('.su-total').innerHTML=totalLine;
+ const buying=items.filter(r=>stages(r).buy),checking=items.filter(r=>stages(r).check),receiving=items.filter(r=>stages(r).transit);
+ const foot=left===0?'Todo listo':shop?`${buying.length} por comprar${receiving.length?' · '+receiving.length+' por recibir':''} · ${checking.length} por verificar`:`${left} ${left===1?'pendiente':'pendientes'}`;
+ $('.su-total-foot').innerHTML=`<span>${foot}</span><b>${pct} %</b>`;
+ const brief=$('.su-data-brief');
+ const rs=items.filter(stock),sumQ=fn=>num(sum(rs,fn));
+ const priced=buying.filter(r=>valid(r.price));
+ const money=['USD','Bs'].flatMap(u=>{
+   const lines=priced.filter(r=>(r.currency||'USD')===u);
+   return lines.length?[u+' '+sum(lines,r=>r.price*info(r).left).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2})]:[];
+ });
+ brief.innerHTML=inv&&rs.length?`<strong>${sumQ(r=>r.initial)} envases declarados</strong><p>${rs.filter(r=>info(r).actual!==null).length} de ${rs.length} referencias contadas.</p>${rs.every(r=>r.plan)?`<p>Reparto sugerido</p><div class="su-plans">${['Edén','Caney','Brindis','Reserva'].map((n,i)=>`<span>${n} <b>${sumQ(r=>i<2?r.plan[i]:i===2?r.brindis||0:r.plan[2]-(r.brindis||0))}</b></span>`).join('')}</div>`:''}`:glass?`<strong>Cristalería confirmada</strong><p>Reparto registrado para ${items.filter(r=>info(r).actual!==null).length} de ${items.length} referencias. Las metas son orientativas.</p>`:priced.length?`<strong>${money.join(' + ')}</strong><p>${priced.length} de ${buying.length} pendientes de compra con precio.</p>`:'';
+ brief.hidden=!brief.innerHTML;
+ const filtered=items.filter(r=>match(r,true)),count=countDone(filtered);
+ const tabs={all:filtered.length,pending:filtered.length-count,done:count};
+ for(const b of $$('[data-scope]')){
+  b.setAttribute('aria-pressed',b.dataset.scope===scope);
+  b.querySelector('span').textContent=tabs[b.dataset.scope]
+ }
+ const bar=$('.su-active-filters'),sel=orderGroups.find(g=>g[0]===cat);
+ bar.hidden=filter==='all'&&!sel;
+ if(!bar.hidden)bar.innerHTML=`<span>${esc([filter!=='all'?filtersList[filter]:'',sel?.[1]].filter(Boolean).join(' · '))}</span><button type="button" data-act="clearfilter" aria-label="Quitar filtros">Quitar ${icon('close',16)}</button>`;
+ $('[data-act=filter]').classList.toggle('su-hasfilter',!bar.hidden);
+}
+function draw(){
+ if(dead)return;
+ const before=document.activeElement,focused=before?.dataset?.mark||before?.dataset?.edit,fold=before?.dataset?.fold;
+ const position=focused?Array.from(list.querySelectorAll('[data-mark]')).indexOf(before):-1;
+ totals();
+ const groups=orderedItems().map(g=>({...g,visible:g.rows.filter(r=>match(r))})).filter(g=>g.visible.length);
+ list.innerHTML=groups.map(g=>{
+  const complete=countDone(g.rows),closed=folded.has(g.key),all=complete===g.rows.length;
+  return `<section class="su-section" data-group="${g.key}">
+    <h2><button type="button" data-fold="${g.key}" aria-expanded="${!closed}" aria-controls="su-panel-${g.key}">
+     <span class="su-symbol">${icon(g.art,21)}</span><span class="su-label">${esc(g.title)}${g.key==='pedido'||scope==='done'?'':`<small>${esc(g.text)}</small>`}</span>
+     <span class="su-count${all?' complete':''}" aria-label="${complete} de ${g.rows.length} listos">${complete}/${g.rows.length}</span>${icon('down',18)}
+    </button></h2>
+    <div class="su-rows" id="su-panel-${g.key}" ${closed?'hidden':''}>${g.visible.map(card).join('')}</div>
+   </section>`
+ }).join('');
+ if(shop&&groups.length&&scope!=='done'&&!hasFilter()&&groups[0].key==='pedido'&&items.some(r=>stages(r).buy)){
+  list.querySelector('[data-group="pedido"] .su-rows').insertAdjacentHTML('beforeend',`<button type="button" data-act="buyonly" class="su-copybuy">${icon('copy',17)}Copiar solo las compras</button>`)
+ }
+ if(!groups.length){
+  const message=hasFilter()?'No hay coincidencias':scope==='done'?'Aún no hay productos listos':'¡Todo listo!';
+  list.innerHTML=`<div class="su-empty">${icon(hasFilter()?'search':'check',28)}<h2>${message}</h2><button type="button" class="su-secondary" data-act="reset">Ver toda la lista</button></div>`;
+ }
+ if(focused||fold){
+  let next=fold?$$('[data-fold]').find(el=>el.dataset.fold===fold):$$(before.dataset.mark?'[data-mark]':'[data-edit]').find(b=>(b.dataset.mark||b.dataset.edit)===focused);
+  if(!next&&position!==-1){const rows=$$('.su-rows:not([hidden]) [data-mark]');next=rows[Math.min(position,rows.length-1)]}
+  if(next&&!next.disabled)next.focus({preventScroll:true})
+ }
+}
+function summary(mode){
+ const rs=shop?items.filter(r=>!done(r)):items.filter(r=>match(r)),lines=[(shop?(mode==='buyonly'?'COMPRAS PENDIENTES':'PENDIENTES DE BARRAS'):title.toUpperCase())+' · 31 DIC'];
+ const block=(title,rows,fn)=>{if(rows.length)lines.push('',title,...rows.map(r=>'• '+fn(r,info(r))))};
+ if(mode==='advance'){
+  const {ready,total,left}=overview();
+  return ['AVANCE · '+title.toUpperCase()+' · 31 DIC',ready+' de '+total+' listos · '+left+' pendientes','',...orderedItems().map(g=>'• '+g.title+' — '+countDone(g.rows)+' de '+g.rows.length+' listos')].join('\n')
+ }
  if(shop){
   const buys=rs.filter(r=>info(r).buy);
-  const proposed=rs.filter(r=>addition(r)&&info(r).state==='decide'&&info(r).left>0);
-  block('AGREGAR AL PEDIDO · confirmar cantidades',proposed,(r,c)=>r.name+' — '+formatExtra(r,c.left));
   block('AGREGAR AL PEDIDO',buys.filter(addition),(r,c)=>r.name+' — '+formatExtra(r,c.left));
-  block('COMPRAR · solo el saldo pendiente',buys.filter(r=>!extra(r)&&!addition(r)),(r,c)=>`${r.name} — ${qty(r,c.left)}`);
-  block('CONSEGUIR O ALQUILAR',buys.filter(extra),(r,c)=>`${r.name} — ${qty(r,c.left)}`);
-  if(!buys.length&&!proposed.length)lines.push('No hay faltantes confirmados por comprar.');
-  block('YA ENCARGADO · no duplicar',rs.filter(r=>info(r).transit>0),(r,c)=>`${r.name} — falta recibir ${qty(r,c.transit)}`);
-  block('CONFIRMAR ANTES DE COMPRAR',rs.filter(r=>!addition(r)&&info(r).state==='decide'),r=>`${r.name} — propuesta de ${qty(r,r.target)}. ${r.note}`);
-  const check=rs.filter(r=>['check','partial'].includes(info(r).state));
-  block('VERIFICAR EXISTENCIAS · comprar solo la diferencia',check.filter(r=>!extra(r)),r=>`${r.name} — ${qty(r,r.target)}. ${r.note}`);
-  const equipment=check.filter(extra).length;
-  if(equipment)lines.push('',`Quedan ${equipment} referencias de equipo por verificar antes de completar o alquilar.`);
- }else{
-  lines.push(intro);
-  for(const group of new Set(rs.map(r=>r.category))){
-   block(group.toUpperCase(),rs.filter(r=>r.category===group),(r,c)=>`${r.name} — ${stock(r)?'declarado':addition(r)?'adicional':'meta'} ${qty(r,r.target)}. ${c.detail}${c.buy?(c.left===1?'. Falta ':'. Faltan ')+qty(r,c.left):''}${c.n?'. '+places.map((name,i)=>`${name} ${valid(r[areas[i]])?num(r[areas[i]]):'—'}`).join(', '):''}`);
+  block('COMPRAR',buys.filter(r=>!extra(r)&&!addition(r)),(r,c)=>r.name+' — '+qty(r,c.left));
+  block('CONSEGUIR O ALQUILAR',buys.filter(extra),(r,c)=>r.name+' — '+qty(r,c.left));
+  if(!buys.length)lines.push('',rs.length?'Sin compras pendientes confirmadas.':'Todo listo.');
+  if(mode!=='buyonly'){
+   block('POR RECIBIR · ya encargado',rs.filter(r=>info(r).transit>0),(r,c)=>r.name+' — '+qty(r,c.transit));
+   block('CONFIRMAR ANTES DE COMPRAR',rs.filter(r=>info(r).state==='decide'),r=>r.name+' — '+qty(r,r.target)+'. '+r.note);
+   const checks=rs.filter(r=>stages(r).check&&info(r).state!=='decide');
+   block('VERIFICAR EXISTENCIAS · comprar solo la diferencia',checks.filter(r=>!extra(r)),r=>r.name+' — '+(r.id==='agua'?r.note:'meta de '+qty(r,r.target)+'. '+r.note));
+   block('REVISAR EQUIPOS Y MATERIAL · metas',checks.filter(extra),r=>r.name+' — '+qty(r,r.target));
   }
+ }else{
+  for(const g of orderedItems())block(g.title.toUpperCase(),g.rows.filter(r=>rs.includes(r)),(r,c)=>`${done(r)?'✓ ':''}${r.name} — ${stock(r)?'declarado':addition(r)?'adicional':'meta'} ${qty(r,r.target)}. ${c.detail}${c.buy&&!done(r)?'. Falta '+qty(r,c.left):''}${c.n?'. '+places.map((name,i)=>name+' '+(valid(r[areas[i]])?num(r[areas[i]]):'—')).join(', '):''}`)
  }
  return lines.join('\n').replace(/unid\.\./g,'unid.');
 }
-const blockChange=()=>{if(pending||dirty){notify(pending?'Esperando confirmación.':'Guarda o cancela la edición antes de continuar.');return true}return false};
-function editing(id=''){
- const old=active;active=id;dirty=false;
- if(id)status.textContent='';
- draw();
- const chosen=Array.from(list.querySelectorAll('[data-edit]')).find(b=>b.dataset.edit===(id||old));
- if(chosen&&id)chosen.scrollIntoView({block:'nearest'});
+
+function dismiss(){clearTimeout(timer);feedback.hidden=true;undo=null}
+function say(msg,prev=null){
+ if(dead)return;
+ dismiss();undo=prev;
+ feedback.innerHTML=`${icon('check',18)}<span>${esc(msg)}</span>${prev?'<button type="button" data-act="undo">Deshacer</button>':''}`;
+ feedback.hidden=false;timer=setTimeout(dismiss,prev?6500:3600);
 }
-function lock(b){
- pending=b;if(editor)editor.querySelector('fieldset').disabled=b;
- host.setAttribute('aria-busy',String(b));
+function problem(e){
+ if(dead)return;
+ dismiss();
+ const msg=e?.message||'No se pudo guardar. Revisa la conexión e inténtalo otra vez.';
+ if(editor){
+  const area=editor.querySelector('.su-review');area.textContent=msg;area.classList.add('su-invalid');
+  area.scrollIntoView({block:'nearest'})
+ }else{
+  status.hidden=false;
+  status.innerHTML=`<span>${esc(msg)}</span><button type="button" data-act="refresh">Actualizar</button>`;
+ }
 }
-function error(e){
- const msg=e?.message||'No se pudo guardar. Comprueba la conexión e inténtalo de nuevo.';
- status.textContent=msg;
- if(editor){const area=editor.querySelector('.su-review');area.textContent=msg;area.classList.add('su-invalid')}
- notify(msg);
+function openSheet(name,title,content,opener){
+ if(!sheet.open)lastOpener=opener;
+ sheetType=name;dismiss();
+ sheet.innerHTML=`<div class="su-sheet-top"><h2 id="su-heading">${esc(title)}</h2>${closeButton}</div><div class="su-sheet-inner">${content}</div>`;
+ if(!sheet.open)sheet.showModal();
+ sheet.scrollTop=0;
+}
+function closeSheet(force=false){
+ if(!sheet.open)return;
+ if(!force&&(pending||dirty&&!confirm('¿Descartar los cambios sin guardar?')))return;
+ const back=lastOpener;
+ editor=null;active='';dirty=false;sheetType='';lastOpener=null;
+ sheet.close();sheet.replaceChildren();
+ if(back?.isConnected)back.focus({preventScroll:true});
+ if(needsSync&&!inProgress())refresh()
+}
+function detail(r,b){
+ const desc=stock(r)?'Compara el conteo físico con el inventario declarado.':r.confirmada?'La cantidad es orientativa. Puedes registrar el reparto por zona.':'La casilla indica que está listo. Las cantidades se registran aquí.';
+ const note=typeof r.listo==='boolean'?`<div class="su-message">${r.listo?'Marcado como listo':'Marcado como pendiente'}. Al cambiar cantidades se recalcula la marca.</div>`:'';
+ const warning=r.reminder?`<p class="su-message">${esc(r.reminder)}</p>`:'';
+ openSheet('edit',r.name,`<p class="su-description">${desc}</p>${note}${plan(r)}${warning}${markup(r)}`,b);
+ active=r.id;editor=sheet.querySelector('form');review();
+}
+function filters(b){
+ const options=(obj,value)=>Object.entries(obj).map(([id,name])=>`<option value="${esc(id)}" ${id===value?'selected':''}>${esc(name)}</option>`).join('');
+ openSheet('filters','Filtrar la lista',`<form class="su-filterform"><label>Estado<select name="filter">${options(filtersList,filter)}</select></label><label>Grupo<select name="cat">${options({all:'Todos los grupos',...Object.fromEntries(orderedItems().map(g=>[g.key,g.title]))},cat)}</select></label><div class="su-actions"><button type="submit" class="su-primary">Aplicar</button><button type="button" class="su-secondary" data-act="reset">Ver todo</button></div></form>`,b)
+}
+function more(b){
+ const choices=[...(shop?[['buyonly','bag','Copiar solo las compras']]:[]),['advance','share','Copiar avance'],...(shop?[['decor','leaf','Decoración de los tragos']]:[]),['foldall','down',folded.size?'Desplegar grupos':'Plegar grupos'],['refresh','refresh','Actualizar lista'],['print','print','Imprimir lista']];
+ openSheet('more','Más opciones',`<div class="su-choices">${choices.map(([k,i,t])=>`<button type="button" data-act="${k}">${icon(i,20)}${t}</button>`).join('')}</div>
+ <p class="su-message">${local&&!demo?'Las marcas se guardan en este navegador. Si varias personas van a marcar, usen desde el inicio la lista en equipo con su código y la central abierta. Cada lista guarda su propio avance.':demo?'Los cambios de prueba se guardan aparte en este navegador.':'Los cambios se guardan en la central. Mantén el equipo conectado.'}</p>
+ <p class="su-description">Puedes tocar una fila para marcar o desmarcar. Abre el botón de información para registrar las cantidades.${shop?' La copia de pendientes incluye todos los grupos, aunque hayas filtrado la pantalla.':''}</p>`,b)
+}
+function garnish(){
+ return `<dl class="su-garnish">${finishes().map(f=>`<div><dt>${esc(f.name)}</dt><dd>${esc(f.detail)}</dd></div>`).join('')}</dl>`;
+}
+function printAll(){
+ const prev={cat,filter,scope,query,folded};
+ cat=scope=filter='all';query='';folded=new Set();draw();
+ const print=document.createElement('div');print.className='su-extra-print';if(shop)print.innerHTML='<h2>Decoración de los tragos</h2>'+garnish();list.append(print);
+ try{window.print()}finally{({cat,filter,scope,query,folded}=prev);draw()}
+}
+function startTop(){
+ if(host.getBoundingClientRect().top<-10)host.scrollIntoView({block:'start',behavior:'instant'});
+}
+function clearFilters(){filter=cat='all';scope='all';folded.clear()}
+async function refresh(manual=false,keepError=false){
+ if(dead||inProgress()||syncing||sheet.open||document.hidden&&!manual)return;
+ const version=stamp,before=JSON.stringify([items,config]);
+ syncing=true;needsSync=false;
+ try{
+  const result=await api.refresh();
+  if(dead||version!==stamp||inProgress()||sheet.open)return;
+  intake(result);
+  if(manual||before!==JSON.stringify([items,config]))draw();
+  if(!keepError&&(manual||status.dataset.network==='1')){status.hidden=true;delete status.dataset.network}
+  if(manual)say('Lista actualizada')
+ }catch(e){if(!dead&&version===stamp){status.dataset.network='1';problem(e)}}finally{syncing=false;if(needsSync&&!inProgress()&&!sheet.open&&!dead)refresh()}
+}
+async function mark(r,next,restore=false){
+ if(!r||sending.has(r.id)||pending)return;
+ const previous=r.listo??null,after=restore?next:next===automatic(r)?null:next;
+ const control=$$('[data-mark]').find(b=>b.dataset.mark===r.id);
+ const row=control?.closest('[data-row]');
+ const withFocus=control===document.activeElement;
+ sending.add(r.id);stamp++;status.hidden=true;dismiss();
+ if(control){control.checked=after??automatic(r);control.disabled=true;row.setAttribute('aria-busy','true');row.querySelector('.su-name small')?.remove();row.querySelector('.su-name').insertAdjacentHTML('beforeend','<small>Guardando…</small>')}
+ let failed=false;
+ try{
+   const response=await api.save(r.id,{listo:after},r);
+   if(dead)return;
+   Object.assign(r,response);
+   say(restore?'Cambio deshecho':(done(r)?'Listo · ':'Pendiente · ')+label(r),restore?null:{id:r.id,previous,after});
+ }catch(e){failed=true;problem(e)}
+ finally{
+   sending.delete(r.id);stamp++;
+   if(!dead){
+    if(control?.isConnected&&withFocus&&document.activeElement===document.body){control.disabled=false;control.focus({preventScroll:true})}
+    draw();
+    if(!inProgress()&&(failed||remote||needsSync))refresh(false,failed)
+   }
+ }
 }
 async function save(e){
- if(!e.target.matches('.su-editor'))return;
- e.preventDefault();if(pending)return;
+ e.preventDefault();
+ if(e.target.matches('.su-filterform')){
+  const values=new FormData(e.target);
+  filter=values.get('filter');cat=values.get('cat');scope='all';folded.clear();closeSheet();draw();startTop();return
+ }
+ if(e.target!==editor||pending)return;
  try{
-  const {patch,next}=read();
-  if(!Object.keys(patch).length){editing();return}
-  const before=item(active);lock(true);
-  const result=await api.save(active,patch);
-  if(dead)return;
-  if(!result||result.id!==active)throw Error('Sin confirmación del servidor. Revisa la conexión.');
-  items[items.indexOf(before)]={...next,...result};active='';dirty=false;
-  const msg=`${next.name} guardado.`;
-  render();status.textContent=msg;notify(msg);
- }catch(e){if(!dead)error(e)}finally{if(!dead)lock(false)}
+  const {patch}=read();
+  if(!Object.keys(patch).length){closeSheet(true);return}
+  const r=item(active);pending=true;stamp++;editor.querySelector('fieldset').disabled=true;
+  const updated=await api.save(active,patch,r);if(dead)return;
+  Object.assign(r,updated);status.hidden=true;closeSheet(true);draw();say('Guardado · '+label(r))
+ }catch(e){problem(e)}
+ finally{pending=false;stamp++;if(editor)editor.querySelector('fieldset').disabled=false;else if(needsSync||remote)refresh()}
+}
+async function copyList(mode,b){
+ const content=summary(mode);
+ try{
+  await api.copy(content);
+  say(mode==='advance'?'Avance copiado':mode==='buyonly'?'Compras copiadas para WhatsApp':shop?'Pendientes copiados para WhatsApp':'Resumen copiado')
+ }catch{
+  openSheet('text','Copiar el texto',`<p>Selecciona el texto y elige Copiar.</p><textarea aria-label="Texto para copiar" readonly rows="13">${esc(content)}</textarea>`,b);
+  const area=sheet.querySelector('textarea');area.focus();area.select()
+ }
 }
 async function click(e){
- const btn=e.target.closest('button');
- if(!btn||btn.type==='submit'||pending)return;
- const {act,edit,scope:nextScope}=btn.dataset;
+ const b=e.target.closest('button');
+ if(!b||b.disabled)return;
+ const {act,scope:tab,fold,edit}=b.dataset;
  try{
-  if(act==='cancel'){editing();return}
+  if(act==='cancel'||act==='close'){closeSheet(act==='cancel');return}
+  if(act==='undo'&&undo){
+   const {id,previous,after}=undo,r=item(id);
+   if((r?.listo??null)!==after){dismiss();problem(Error('La marca ya cambió. Revisa la fila antes de continuar.'));return}
+   return await mark(r,previous,true)
+  }
   if(['none','order','receive'].includes(act)&&editor){
    if(act==='none')areas.forEach(k=>editor.elements[k].value='0');
    else{const {c}=read();if(act==='order'&&c.buy)editor.elements.ordered.value=String(round(c.ordered+c.left));else if(act==='receive'&&c.transit)editor.elements.received.value=String(c.ordered)}
-   review();return;
+   review();return
   }
-  if(blockChange())return;
-  if(edit)return editing(edit===active?'':edit);
-  if(nextScope){scope=nextScope;active='';render();return}
-  if(act==='copy'){await api.copy(summary());notify(shop?'Lista de pendientes copiada.':'Resumen copiado.')}
-  if(act==='print'){
-   if(active)editing();
-   const d=$('.su-garnish'),state=d?.open;
-   if(d)d.open=true;
-   host.classList.add('su-printing');
-   try{window.print()}finally{host.classList.remove('su-printing');if(d)d.open=state}
+  if(edit){if(inProgress()){notify('Terminando de guardar.');return}detail(item(edit),b);return}
+  if(tab){scope=tab;if(tab==='done'&&['buy','check','transit'].includes(filter))filter='all';folded.clear();draw();startTop();return}
+  if(fold){
+   if(folded.has(fold))folded.delete(fold);else folded.add(fold);
+   b.setAttribute('aria-expanded',!folded.has(fold));b.closest('section').querySelector('.su-rows').hidden=folded.has(fold);return
   }
-  if(act==='refresh'){
-   lock(true);const result=await api.refresh();if(dead)return;
-   active='';intake(result);render();status.textContent='Lista actualizada.';notify(status.textContent);
+  if(act==='search'){
+    const bar=$('.su-find'),show=bar.hidden;
+    bar.hidden=!show;$('.su-top [data-act=search]').setAttribute('aria-expanded',show);
+    if(show){startTop();search.focus({preventScroll:true})}else{query=search.value='';draw();$('.su-top [data-act=search]').focus({preventScroll:true})}return
   }
- }catch(e){if(!dead)error(e)}finally{if(!dead&&act==='refresh')lock(false)}
+  if(act==='more')return more(b);
+  if(act==='filter')return filters(b);
+  if(act==='decor')return openSheet('decor','Decoración de los tragos',garnish()+`<p class="su-message">Apartar dos botellas de ron blanco del inventario, una por barra.</p>`,b);
+  if(act==='reset'||act==='clearfilter'){clearFilters();if(act==='reset'){query=search.value=''}closeSheet();draw();startTop();return}
+  if(act==='top'){window.scrollTo({top:0,behavior:'instant'});return}
+  if(sheetType==='more')closeSheet();
+  if(act==='foldall'){folded=folded.size?new Set():new Set(orderedItems().map(g=>g.key));draw();startTop();return}
+  if(inProgress()){notify('Terminando de guardar.');return}
+  if(['copy','advance','buyonly'].includes(act))return await copyList(act,b);
+  if(act==='refresh')return await refresh(true);
+  if(act==='print')printAll()
+ }catch(e){problem(e)}
 }
 function change(e){
- if(editor&&editor.contains(e.target)){review();return}
- if(e.target===sel||e.target===search){
-  if(blockChange()){sel.value=cat;search.value=query;return}
-  active='';cat=sel.value;query=search.value;draw();
+ const b=e.target;
+ if(b.dataset.mark){
+  if(e.type==='change')mark(item(b.dataset.mark),b.checked);
+  return
  }
+ if(editor&&editor.contains(b)){review();return}
+ if(b===search){query=search.value.trim();folded.clear();draw();startTop()}
 }
-function leave(e){if(dirty||pending){e.preventDefault();e.returnValue=''}}
-host.addEventListener('click',click);
-host.addEventListener('submit',save);
-host.addEventListener('input',change);
-host.addEventListener('change',change);
-window.addEventListener('beforeunload',leave);
-render();
+function leave(e){if(dirty||inProgress()){e.preventDefault();e.returnValue=''}}
+const syncStorage=e=>{if(e.key===api.bus?.storeKey||e.key===null){needsSync=true;refresh()}};
+const resume=()=>{if(!document.hidden)refresh()};
+sheet.addEventListener('cancel',e=>{e.preventDefault();closeSheet()});
+sheet.addEventListener('click',e=>{if(e.target===sheet&&e.target.getBoundingClientRect){const box=sheet.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeSheet()}});
+host.addEventListener('click',click);host.addEventListener('submit',save);host.addEventListener('input',change);host.addEventListener('change',change);
+window.addEventListener('beforeunload',leave);window.addEventListener('storage',syncStorage);
+document.addEventListener('visibilitychange',resume);window.addEventListener('pageshow',resume);
+draw();
+if(remote)pollTimer=setInterval(()=>refresh(),4000);
 return function(){
- dead=true;window.removeEventListener('beforeunload',leave);
- host.removeEventListener('click',click);host.removeEventListener('submit',save);host.removeEventListener('input',change);host.removeEventListener('change',change);
- if(root.contains(host))host.remove();
+ dead=true;clearInterval(pollTimer);dismiss();
+ window.removeEventListener('beforeunload',leave);window.removeEventListener('storage',syncStorage);
+ document.removeEventListener('visibilitychange',resume);window.removeEventListener('pageshow',resume);
+ if(sheet.open)sheet.close();if(root.contains(host))host.remove()
 };
-
 };
 })();

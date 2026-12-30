@@ -93,14 +93,21 @@ function route(s,drinks,actor,action,args={},now=Date.now()){
    const patch=args.patch;fail(patch&&typeof patch==='object'&&!Array.isArray(patch),'Revisa las cantidades.');
    const allowed=row.kind==='adicional'?['target','ordered','received','price','currency','decision']:row.kind==='stock'?['eden','caney','deposito']:['eden','caney','deposito','ordered','received','price','currency','decision'];
    for (const [k,v] of Object.entries(patch)){
-     allow(allowed.includes(k));
-     if(row.kind==='adicional'&&['target','ordered','received'].includes(k))fail((k!=='target'&&v===null)||(Number.isInteger(v)&&v>=(k==='target'?1:0)&&v<=10000),'Indica una cantidad entera de botellas.');
+     allow(allowed.includes(k)||k==='listo');
+     if(k==='listo')fail(v===null||typeof v==='boolean','Revisa la marca de este producto.');
+     else if(row.kind==='adicional'&&['target','ordered','received'].includes(k))fail((k!=='target'&&v===null)||(Number.isInteger(v)&&v>=(k==='target'?1:0)&&v<=10000),'Indica una cantidad entera de botellas.');
      else if(k==='decision')fail(['pendiente','si','no'].includes(v),'Revisa la decisión.');
      else if(k==='currency')fail(['USD','Bs'].includes(v),'Revisa la moneda.');
      else fail(v===null||(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1e6&&Math.abs(v*1000-Math.round(v*1000))<0.00001),'Cantidad no válida. Usa hasta tres decimales.');
-     if(args.before&&Object.hasOwn(args.before,k))fail((args.before[k]??null)===(row[k]??null)||v===row[k],'Otra persona modificó esa cantidad. Actualiza el inventario antes de guardarla.');
+     if(args.before&&Object.hasOwn(args.before,k))fail((args.before[k]??null)===(row[k]??null)||v===row[k],k==='listo'?'Otra persona cambió esta marca. Revisa la lista actualizada.':'Otra persona modificó esa cantidad. Actualiza el inventario antes de guardarla.');
    }
-   Object.assign(row,patch,{modified:now});log('Actualización de '+row.name);return supplyRows().find(v=>v.id===args.id)
+   const marker=Object.hasOwn(patch,'listo');
+   if(marker)fail(Object.keys(patch).length===1,'Guarda primero las cantidades.');
+   const cross=marker?['target','received','ordered','decision','eden','caney','deposito']:['listo'];
+   for(const k of cross)if(args.before&&Object.hasOwn(args.before,k))fail((args.before[k]??null)===(row[k]??null),'La fila cambió mientras editabas. Actualiza la lista y comprueba los datos.');
+   if(!marker&&Object.keys(patch).some(k=>!['price','currency'].includes(k)))row.listo=null;
+   Object.assign(row,patch,{modified:now});
+   log((marker?(patch.listo===true?'Listo · ':patch.listo===false?'Pendiente · ':'Marca restablecida · '):'Actualización de ')+row.name);return supplyRows().find(v=>v.id===args.id)
  }
  if(action==='tables'){
    allow(admin);fail(Array.isArray(args.tables)&&args.tables.length<=85,'Usa hasta 85 zonas.');

@@ -140,3 +140,27 @@ a.ec-btn,button.ec-btn,label.ec-btn,.ec-btn{display:inline-flex;align-items:cent
 @media print{.ec-task{padding:7px 0}.ec-task>span{line-height:1.3}.ec-task .ec-mini{font-size:9.5pt}.ec-card:has(.ec-task){break-inside:auto}.ec-locations{gap:2mm}.ec-locations section{text-align:center}.ec-check input[type=checkbox]{print-color-adjust:exact}}
 .ec-zone{width:100%;max-width:100%;min-width:0}
 @media(max-width:640px){.ec-zone{aspect-ratio:auto;height:360px}.ec-zone-read{height:320px;min-height:320px}.ec-marker{min-width:48px;max-width:24%;font-size:.74rem}.ec-marker strong{font-size:.81rem}}
+
+.ec-shiftbar{position:sticky;top:0;z-index:4;background:var(--paper);padding:10px 0}
+.ec-shiftmeter{display:flex;align-items:center;gap:16px;font-size:.97rem;padding:2px 3px 12px}
+.ec-shiftmeter strong{white-space:nowrap}
+.ec-shiftmeter progress{width:auto;min-width:0;flex:1;height:9px;appearance:none;border:0;background:#dbe6df;border-radius:12px;overflow:hidden;accent-color:var(--accent)}
+.ec-shiftmeter progress::-webkit-progress-bar{background:#dbe6df}
+.ec-shiftmeter progress::-webkit-progress-value{background:var(--accent);border-radius:12px}
+.ec-shiftmeter progress::-moz-progress-bar{background:var(--accent);border-radius:12px}
+.ec-shifttabs{display:grid;grid-template-columns:1fr 1.32fr 1fr;gap:4px;padding:4px;border-radius:15px;background:#ecece4}
+.ec-shifttabs button{color:#385850;display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:0;background:none;font-weight:600;padding:4px 7px}
+.ec-shifttabs button span{border-radius:20px;min-width:23px;background:#dce1d8;font-size:.84em;font-variant-numeric:tabular-nums;padding:1px 5px}
+.ec-shifttabs button[aria-pressed=true]{color:var(--forest);background:white;box-shadow:0 1px 4px #304d4024}
+.ec-shifttabs button[aria-pressed=true] span{background:var(--forest);color:white}
+.ec-tasklist{margin-top:2px;padding-block:3px}
+.ec-tasklist .ec-task{touch-action:manipulation;scroll-margin:125px 0;cursor:pointer}
+.ec-tasklist .ec-task:has(input:checked){opacity:1;color:#48685b}
+.ec-tasklist .ec-task:last-of-type{border:0}
+.ec-tasklist .ec-task input[type=checkbox]{min-width:25px;width:25px;height:25px;cursor:pointer}
+#ec-taskempty{padding:28px 12px;text-align:center}
+#ec-taskundo{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:min(540px,94vw);width:max-content;padding:6px 15px;display:flex;align-items:center;gap:12px;background:#0c322b;color:white;box-shadow:0 6px 32px #142f2940;border-radius:15px;z-index:12;font-size:.95rem;line-height:1.25}
+#ec-taskundo button{color:#ffe0a6;font-weight:650;min-height:44px;border:none;background:none;padding:6px}
+@media(max-width:460px){.ec-shifttabs button{font-size:.87rem;padding:4px 0;gap:4px}.ec-shiftmeter{font-size:.9rem}.ec-shifttabs{gap:1px}.ec-tasklist .ec-task{gap:10px}.ec-tasklist{padding-inline:13px}}
+@media(max-width:355px){.ec-shifttabs button{font-size:.78rem}.ec-shifttabs button span{min-width:18px;padding:1px 4px}}
+@media print{.ec-shiftbar{position:static}.ec-shiftmeter progress{display:none}.ec-tasklist .ec-task input[type=checkbox]{width:14pt;min-width:14pt;height:14pt}}

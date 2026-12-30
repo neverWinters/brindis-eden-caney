@@ -24,16 +24,19 @@ const defaults={tequila:true,cuba:true,open:true,disabled:[]};
 const channel=room=>'ecfiesta-'+room.toLowerCase()+'-dos';
 const roleFor=v=>({pedir:'pedir',eden:'eden',caney:'caney',entregas:'entregas',inventario:'inventario',cristaleria:'inventario',compras:'compras',control:'admin',mesas:'admin',turno:'admin'})[v]||'public';
 function publicData(view,drinks,rows){
- const store='ec-31:lista:v2';
- return {role:'compras',kind:'static',async call(action,p={}){
+ const store=new URLSearchParams(location.search).get('prueba')==='1'?'ec-31:lista:ejemplo':'ec-31:lista:v2';
+ return {role:'compras',kind:'static',storeKey:store,async call(action,p={}){
+   function apply(){
    const config={...defaults};
    const filter=new URLSearchParams(location.search).get('carta')||'';
    if(view==='menu'&&filter.length===drinks.length&&/^[01]+$/.test(filter))config.disabled=drinks.filter((d,i)=>filter[i]==='0').map(d=>d.id);
    if(action==='snapshot')return {mode:'carta',config,tables:[],orders:[]};
    const s=JSON.parse(localStorage.getItem(store)||'null')||Core.initial({config,stock:rows});
    const ret=Core.route(s,drinks,{role:'compras',view,device},action,p);
-   if(Core.write(action))localStorage.setItem(store,stringify(s));
+   if(Core.write(action)){s.rev++;localStorage.setItem(store,stringify(s))}
    return ret
+   }
+   return navigator.locks&&Core.write(action)?navigator.locks.request(store,apply):apply()
  }};
 }
 function practice(view,drinks,rows){
@@ -45,7 +48,7 @@ function practice(view,drinks,rows){
   if(Core.write(action)){s.rev++;localStorage.setItem(base,stringify(s))}
   return ret
  }
- return {kind:'demo',role:roleFor(view),async call(action,p={}){return navigator.locks? navigator.locks.request(base,()=>handle(action,p)):handle(action,p)},clear(){localStorage.removeItem(base)}};
+ return {kind:'demo',storeKey:base,role:roleFor(view),async call(action,p={}){return navigator.locks? navigator.locks.request(base,()=>handle(action,p)):handle(action,p)},clear(){localStorage.removeItem(base)}};
 }
 function createPeer(id){
  const opts={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}};

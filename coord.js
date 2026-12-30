@@ -121,13 +121,63 @@
     on('#saveOffer',async()=>{const disabled=all('[data-drink]:not(:checked)').map(b=>b.dataset.drink);await change({disabled,cuba:!disabled.includes('cuba'),tequila:!disabled.includes('toronja')});toast('Carta actualizada en la central. Los equipos la recibirán al sincronizarse.')});
     on('#cartalink',()=>{const link=new URL(url('menu'));link.searchParams.set('carta',drinks.map(d=>active(d)?'1':'0').join(''));return tell(link.href,'Enlace de la carta activa copiado.')})
   }
+
   function shift(panel){
-    panel.innerHTML=`<div class="ec-between"><h1>Plan de servicio</h1><button class="ec-btn ec-outline ec-noprint" id="printTasks">Imprimir</button></div><p>${now.check.length} de ${tasks.length} tareas cumplidas · Horario propuesto en Venezuela</p>
+    let activeTab='all',undo=null,timer=null,rev=0;
+    const done=()=>tasks.filter((_,i)=>now.check.includes(i)).length;
+    const pending=new Set();
+    panel.innerHTML=`<div class="ec-between"><h1>Plan de servicio</h1><button class="ec-btn ec-outline ec-noprint" id="printTasks">Imprimir</button></div>
+     <p class="ec-mini">Horario propuesto en Venezuela. Toca cada tarea al terminarla.</p>
      ${central||lan?'<div class="ec-info" id="ec-toastplan">Consulta la reserva de brindis en Inventario.</div>':''}
-     <section class="ec-card">${tasks.map(([time,title,description],i)=>`<label class="ec-check ec-task"><input type="checkbox" data-key="${i}" ${now.check.includes(i)?'checked':''}><span><small>${time}</small><strong>${title}</strong><span class="ec-mini">${description}</span></span></label>`).join('')}</section>`;
-    if(central||lan)guard(async()=>{const a=await api.refresh(),p=el('#ec-toastplan');if(!p)return;const prosecco=a.find(x=>x.id==='mionetto'),zero=a.find(x=>x.id==='minalba');if(prosecco&&zero)p.textContent='Brindis a las 11:50 p. m. · Mionetto. '+prosecco.note+' Sin alcohol. '+zero.note});
-    on('#printTasks',()=>window.print());
-    all('[data-key]').forEach(b=>b.onchange=()=>guard(async()=>{b.disabled=true;try{now.check=await bus.call('check',{key:Number(b.dataset.key),done:b.checked});panel.querySelector('p').textContent=`${now.check.length} de ${tasks.length} tareas cumplidas · Horario propuesto en Venezuela`}catch(e){b.checked=!b.checked;throw e}finally{b.disabled=false}}))
+     <div class="ec-shiftbar">
+      <div class="ec-shiftmeter"><strong id="ec-completed" role="status"></strong><progress max="${tasks.length}" value="${done()}" aria-label="Avance del servicio"></progress></div>
+      <nav class="ec-shifttabs ec-noprint" aria-label="Ver tareas">${[['all','Todas'],['pending','Pendientes'],['done','Listas']].map(([key,label])=>`<button data-shift="${key}" type="button">${label} <span></span></button>`).join('')}</nav>
+     </div>
+     <section class="ec-card ec-tasklist">${tasks.map(([time,title,description],i)=>`<label class="ec-check ec-task"><input type="checkbox" data-key="${i}" ${now.check.includes(i)?'checked':''}><span><small>${time}</small><strong>${title}</strong><span class="ec-mini">${description}</span></span></label>`).join('')}
+     <div hidden id="ec-taskempty" class="ec-noprint"></div></section>
+     <div id="ec-taskundo" class="ec-noprint" hidden><span role="status"></span><button type="button">Deshacer</button></div>`;
+    const inputs=Array.from(panel.querySelectorAll('[data-key]')),tabs=Array.from(panel.querySelectorAll('[data-shift]'));
+    const feedback=el('#ec-taskundo'),meter=el('.ec-shiftbar');
+    function render(){
+      const count=done(),totals={all:tasks.length,pending:tasks.length-count,done:count};
+      meter.querySelector('progress').value=count;
+      meter.querySelector('strong').textContent=`${count} de ${tasks.length} tareas listas`;
+      for(const b of tabs){
+       b.setAttribute('aria-pressed',activeTab===b.dataset.shift);
+       b.querySelector('span').textContent=totals[b.dataset.shift]
+      }
+      for(const b of inputs){
+       const id=Number(b.dataset.key),checked=now.check.includes(id);
+       if(!pending.has(id))b.checked=checked;
+       b.closest('label').hidden=activeTab!=='all'&&checked!==(activeTab==='done')
+      }
+      const empty=panel.querySelector('#ec-taskempty');empty.hidden=totals[activeTab]>0;
+      empty.textContent=activeTab==='pending'?'¡Todas las tareas están listas!':'Todavía no hay tareas marcadas.'
+    }
+    function dismiss(){undo=null;feedback.hidden=true;clearTimeout(timer)}
+    async function saveTask(b,target,reverse=false){
+      const id=Number(b.dataset.key);
+      if(pending.has(id))return;
+      const operation=++rev;pending.add(id);b.disabled=true;dismiss();
+      try{
+       const result=await bus.call('check',{key:id,done:target});
+       if(!panel.isConnected)return;
+       if(operation===rev)now.check=result;
+       else{now.check=now.check.filter(k=>k!==id);if(target)now.check.push(id)}
+       if(!reverse&&operation===rev){
+        undo={b,target};feedback.hidden=false;
+        feedback.querySelector('span').textContent=(target?'Listo · ':'Pendiente · ')+tasks[id][1];
+        timer=setTimeout(dismiss,6000)
+       }
+      }finally{pending.delete(id);b.disabled=false;if(panel.isConnected)render()}
+    }
+    for(const b of tabs)b.onclick=()=>{activeTab=b.dataset.shift;render();if(meter.getBoundingClientRect().top<0)meter.scrollIntoView({block:'start'})};
+    for(const b of inputs)b.onchange=()=>guard(()=>saveTask(b,b.checked));
+    feedback.querySelector('button').onclick=()=>{if(undo)guard(()=>saveTask(undo.b,!undo.target,true))};
+    if(central||lan)guard(async()=>{const a=await api.refresh(),p=panel.querySelector('#ec-toastplan');if(!p||!panel.isConnected)return;const prosecco=a.find(x=>x.id==='mionetto'),zero=a.find(x=>x.id==='minalba');if(prosecco&&zero)p.textContent='Brindis a las 11:50 p. m. · Mionetto. '+prosecco.note+' Sin alcohol. '+zero.note});
+    on('#printTasks',()=>{const previous=activeTab;activeTab='all';render();try{window.print()}finally{activeTab=previous;render()}});
+    render();
+    return ()=>clearTimeout(timer)
   }
   function mapEditor(panel){
     let tables=now.tables.map(t=>({...t})),selected=-1,changed=false,base=JSON.stringify(now.tables),moving=false;
@@ -181,7 +231,7 @@
    if(screen==='control')control(panel);
    if(screen==='accesos')rolePanel(panel);
    if(screen==='oferta')offer(panel);
-   if(screen==='turno')shift(panel);
+   if(screen==='turno')dispose=shift(panel);
    if(screen==='mesas')mayLeave=mapEditor(panel);
    if(inventoryViews.includes(name)){
      await api.refresh();if(dead||num!==renderNum)return;

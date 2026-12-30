@@ -5,14 +5,14 @@ const $=id=>document.getElementById(id),main=$('main'),pop=$('ec-pop'),state=$('
 const {drinks,shop,fixtures}=window.CATALOG;
 const labels={
  inicio:['Edén y Caney','Accesos de la fiesta'],
- lista:['Lista para comprar','Refuerzo de bebidas, ingredientes, agua y material por verificar.'],
+ lista:['Lista de compras','Marca lo que esté listo y copia los pendientes. Se guarda en este navegador.'],
  menu:['Carta de bebidas','Para invitados. Cócteles, vinos, licores y opciones sin alcohol.'],
  recetas:['Recetas y decoración','Medidas, cristalería y acabado de cada bebida.'],
  pedir:['Hacer un pedido','Apodo, mesa o zona y barra de preparación.'],
  eden:['Barra del Edén','Recibir pedidos, preparar y marcar como listos.'],
  caney:['Barra del Caney','Segunda cola de preparación, independiente del Edén.'],
  entregas:['Mesoneros','Recoger pedidos listos y confirmar la entrega.'],
- compras:['Compras del equipo','Anotar lo encargado y recibido en un registro compartido.'],
+ compras:['Compras del equipo','Comparte el avance y las entregas con el equipo de coordinación.'],
  inventario:['Inventario','Bebidas, reposición, equipos y conteo por zona.'],
  cristaleria:['Cristalería y vasos','Cristalería cubierta. Registrar el reparto por barra y depósito.'],
  control:['Coordinación','Conectar equipos, ver pedidos y administrar la carta.'],
@@ -95,8 +95,11 @@ function makeApi(bus,v){
  let snapshot=null,cache=[],config={},prefix=bus.kind+':'+v;
  async function snap(){const value=await bus.call('snapshot');snapshot=value;markMode(value);return value}
  async function refresh(){const value=await bus.call('supplies');cache=value.data;Object.assign(config,value.config);markMode(value);return cache}
- async function save(id,patch){
-  const row=cache.find(r=>r.id===id);const before=Object.fromEntries(Object.keys(patch).map(k=>[k,row?.[k]??null]));
+ async function save(id,patch,source=null){
+  const row=cache.find(r=>r.id===id);const before=Object.fromEntries(Object.keys(patch).map(k=>[k,(source||row)?.[k]??null]));
+  const previous=source||row;
+  if(Object.hasOwn(patch,'listo'))for(const k of ['target','received','ordered','decision','eden','caney','deposito'])before[k]=previous?.[k]??null;
+  else if(Object.keys(patch).some(k=>!['price','currency'].includes(k)))before.listo=previous?.listo??null;
   const updated=await bus.call('stock',{id,patch,before});
   if(row)Object.assign(row,updated);return updated
  }
@@ -116,6 +119,7 @@ function describe(b){
  const isAdmin=role==='admin'&&!lan;
  if(isAdmin)return 'Selecciona la ficha privada en una sola computadora. Déjala enchufada y con esta pestaña abierta. Si ya la abriste, usa Mesas y QR o Plan de servicio dentro de Coordinación.';
  if(lan)return 'Escribe el código de tu función. Este equipo debe estar en la misma red que la central.';
+ if(view==='compras')return 'Pide a coordinación el código de compras. Las marcas de esta lista se comparten con los equipos conectados a la misma central.';
  if(view==='pedir')return 'Pide el código de pedidos a tu mesonero. Después elige tus bebidas, indica tu mesa o zona y confirma la barra.';
  return 'Usa el código de esta función. Deja abierta la pantalla de coordinación en el equipo central.'
 }
@@ -129,7 +133,7 @@ function gate(msg='',saved=''){
  <details><summary>Restaurar desde una copia de seguridad</summary><p class="ec-mini">Solo al cambiar de central. Cierra primero el otro equipo. Se sustituirán los datos de este navegador.</p><input type="file" id="restore" accept=".json,application/json"></details>`:`<label for="pass">Código de ${role==='pedir'?'pedidos':role==='inventario'?'inventario':role==='admin'?'coordinación':role==='eden'?'Edén':role==='caney'?'Caney':role}</label><input id="pass" type="password" placeholder="Tres grupos de siete caracteres" minlength="12" maxlength="32" value="${esc(saved)}" required autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="characters">`}
  <button type="submit" class="ec-btn" id="submitGate">${admin?'Abrir coordinación':'Conectar'}</button>
  </form><p class="ec-mini">${lan?'Usa solo la wifi privada de la celebración.':admin?'La ficha queda en el equipo. PeerJS facilita la conexión entre navegadores. La central guarda los registros en este navegador. Guarda una copia antes de cambiar de equipo.':'La comunicación requiere que la central esté disponible. El código queda en esta pestaña hasta que salgas o caduque.'}</p>
- <div class="ec-row"><a class="ec-btn ec-pale" href="${url(view,{demo:true})}">Ver demostración</a>${view==='compras'?`<a class="ec-btn ec-outline" href="${url('lista')}">Lista para reenviar</a>`:`<a class="ec-btn ec-outline" href="${url('menu')}">Ver la carta</a>`}</div>
+ <div class="ec-row"><a class="ec-btn ec-pale" href="${url(view,{demo:true})}">Ver demostración</a>${view==='compras'?`<a class="ec-btn ec-outline" href="${url('lista')}">Usar mi lista personal</a>`:`<a class="ec-btn ec-outline" href="${url('menu')}">Ver la carta</a>`}</div>
  </section></div>`;
  const form=$('enter');
  form.onsubmit=async ev=>{
@@ -170,9 +174,7 @@ async function mount(){
  if(['control','mesas','turno'].includes(view))cleanup=await window.mountCoord(main,view,api);
  else if(['lista','compras','cristaleria','inventario'].includes(view)){
    await api.refresh();cleanup=window.mountSupplies(main,view==='lista'?'compras':view,api);
-   if(view==='lista'){
-     ribbon(`Lista para reenviar. Las marcas se guardan solo en este dispositivo. <a href="${url('compras')}">Registro compartido</a>`,true);
-   }
+
  }else if(['menu','pedir','recetas'].includes(view))cleanup=window.mountCarta(main,view,api);
  else cleanup=window.mountBarra(main,view,api)
 }
