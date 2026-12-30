@@ -258,15 +258,21 @@ function numberText(r,c){
  if(r.id==='yerbabuena')return num(n)+(n===1?' manojo':' manojos');
  return addition(r)?extraSummary(r,n):qty(r,n);
 }
+function receiptTotals(r){
+ if(!inv||!addition(r))return '';
+ const base=item(r.baseId),c=info(r);
+ if(!base||!stock(base)||!valid(base.initial)||c.state==='skip'&&!c.received)return '';
+ return num(base.initial)+' iniciales + '+num(c.received)+' recibidas = '+qty(r,round(base.initial+c.received));
+}
 function card(r){
  const c=info(r),on=done(r),busy=sending.has(r.id),id=esc(r.id),name=esc(label(r));
  const small=busy?'Guardando…':r.listo===true?'Listo':r.listo===false&&automatic(r)?'Volver a revisar':c.state==='transit'?'Encargado · '+qty(r,c.transit)+' por recibir':r.id==='yerbabuena'&&!c.received&&!c.transit?'Manojos grandes':hint(r,c);
- const amount=numberText(r,c);
+ const amount=numberText(r,c),breakdown=receiptTotals(r);
  const caption=c.buy&&c.left!==r.target?'Por comprar':stock(r)?'Declarado':r.confirmada?'Meta':(!on&&c.buy&&category(r)!=='pedido')?'Comprar':'';
  return `<div class="su-row${on?' su-isdone':''}" data-row="${id}" data-state="${c.state}" ${busy?'aria-busy="true"':''}>
   <label class="su-check"><input type="checkbox" data-mark="${id}" aria-label="${name} · ${esc(amount)}" ${on?'checked':''} ${busy?'disabled':''}>
    <span class="su-tick">${icon('check',19)}</span>
-   <span class="su-name"><strong>${name}</strong>${small?`<small>${esc(small)}</small>`:''}</span>
+   <span class="su-name"><strong>${name}</strong>${small?`<small>${esc(small)}</small>`:''}${breakdown?`<small class="su-received">${esc(breakdown)}</small>`:''}</span>
    <span class="su-amount"><b>${esc(amount)}</b>${caption?`<small>${caption}</small>`:''}</span>
   </label>
   <button type="button" class="su-round su-detail" data-edit="${id}" aria-label="Detalles de ${name}" aria-haspopup="dialog">${icon('info',21)}</button>
@@ -352,7 +358,7 @@ function summary(mode){
    block('REVISAR EQUIPOS Y MATERIAL · metas',checks.filter(extra),r=>r.name+' — '+qty(r,r.target));
   }
  }else{
-  for(const g of orderedItems())block(g.title.toUpperCase(),g.rows.filter(r=>rs.includes(r)),(r,c)=>`${done(r)?'✓ ':''}${r.name} — ${stock(r)?'declarado':addition(r)?'adicional':'meta'} ${qty(r,r.target)}. ${c.detail}${c.buy&&!done(r)?'. Falta '+qty(r,c.left):''}${c.n?'. '+places.map((name,i)=>name+' '+(valid(r[areas[i]])?num(r[areas[i]]):'—')).join(', '):''}`)
+  for(const g of orderedItems())block(g.title.toUpperCase(),g.rows.filter(r=>rs.includes(r)),(r,c)=>`${done(r)?'✓ ':''}${r.name} — ${stock(r)?'declarado':addition(r)?'adicional':'meta'} ${qty(r,r.target)}. ${c.detail}${receiptTotals(r)?'. '+receiptTotals(r):''}${c.buy&&!done(r)?'. Falta '+qty(r,c.left):''}${c.n?'. '+places.map((name,i)=>name+' '+(valid(r[areas[i]])?num(r[areas[i]]):'—')).join(', '):''}`)
  }
  return lines.join('\n').replace(/unid\.\./g,'unid.');
 }
@@ -396,7 +402,7 @@ function detail(r,b){
  const desc=stock(r)?'Compara el conteo físico con el inventario declarado.':r.confirmada?'La cantidad es orientativa. Puedes registrar el reparto por zona.':'La casilla indica que está listo. Las cantidades se registran aquí.';
  const note=typeof r.listo==='boolean'?`<div class="su-message">${r.listo?'Marcado como listo':'Marcado como pendiente'}. Al cambiar cantidades se recalcula la marca.</div>`:'';
  const warning=r.reminder?`<p class="su-message">${esc(r.reminder)}</p>`:'';
- openSheet('edit',r.name,`<p class="su-description">${desc}</p>${note}${plan(r)}${warning}${markup(r)}`,b);
+ openSheet('edit',r.name,`<p class="su-description">${desc}</p>${note}${plan(r)}${receiptTotals(r)?`<p class="su-proposal">${esc(receiptTotals(r))}</p>`:''}${warning}${markup(r)}`,b);
  active=r.id;editor=sheet.querySelector('form');review();
 }
 function filters(b){
