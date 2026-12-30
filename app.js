@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id),main=$('main'),pop=$('ec-pop'),state=$('
 const {drinks,shop,fixtures}=window.CATALOG;
 const labels={
  inicio:['Edén y Caney','Accesos de la fiesta'],
- lista:['Lista para comprar','Ingredientes, decoración, agua y material por verificar.'],
+ lista:['Lista para comprar','Refuerzo de bebidas, ingredientes, agua y material por verificar.'],
  menu:['Carta de bebidas','Para invitados. Cócteles, vinos, licores y opciones sin alcohol.'],
  recetas:['Recetas y decoración','Medidas, cristalería y acabado de cada bebida.'],
  pedir:['Hacer un pedido','Apodo, mesa o zona y barra de preparación.'],
@@ -14,7 +14,7 @@ const labels={
  entregas:['Mesoneros','Recoger pedidos listos y confirmar la entrega.'],
  compras:['Compras del equipo','Anotar lo encargado y recibido en un registro compartido.'],
  inventario:['Inventario','Bebidas, reposición, equipos y conteo por zona.'],
- cristaleria:['Cristalería y vasos','Contar por barra y depósito antes de comprar o alquilar.'],
+ cristaleria:['Cristalería y vasos','Cristalería cubierta. Registrar el reparto por barra y depósito.'],
  control:['Coordinación','Conectar equipos, ver pedidos y administrar la carta.'],
  mesas:['Mesas y zonas','Ubicación, barra asignada y código QR de cada mesa.'],
  turno:['Plan de servicio','Montaje, cena, brindis y relevos hasta el cierre.']

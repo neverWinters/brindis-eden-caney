@@ -5,8 +5,21 @@ const zones=['eden','caney'], closed=['entregado','cancelado'];
 const start=Date.parse('2027-01-01T02:00:00Z'), end=Date.parse('2027-01-01T11:00:00Z');
 function fail(condition,message){if(!condition)throw new Error(message)}
 function clean(s,n,optional=false){fail(typeof s==='string'||optional,'Comprueba los campos del pedido.');const a=String(s||'').replace(/[\x00-\x1F]/g,' ').trim().replace(/\s+/g,' ');fail((optional||a.length)&&a.length<=n,`Completa el texto con un máximo de ${n} caracteres.`);return a}
+function revisarPedido(rows){
+ const water=rows.find(r=>r.id==='agua');
+ if(!water||!rows.some(r=>r.id==='flautas'))return rows;
+ water.target=100;water.note="Meta de 100 L de agua natural. Reservar 90 L para invitados, 2 L para las Brisas y el almíbar y 8 L para whisky y otras mezclas. Añadir el agua del personal. Comprar solo la diferencia.";
+ if(water.plan)water.plan=[34,34,32];
+ for(const item of rows)if(item.category==='Cristalería y vasos')item.confirmada=true;
+ const additions=[{"id":"mas-espumante","kind":"adicional","name":"Mionetto Prosecco de 750 ml","target":12,"unit":"botellas","category":"Refuerzo de bebidas","initial":0,"baseId":"mionetto","decision":"si","note":"Cada caja trae 6 botellas. La reserva del brindis sale del inventario previo."},{"id":"mas-refresco","kind":"adicional","name":"Coca-Cola de 2 L","target":12,"unit":"botellas","category":"Refuerzo de bebidas","initial":0,"baseId":"coca-cola","decision":"si","note":"Cantidad adicional para las dos barras. Cada botella contiene 2 L."}];
+ for(const z of additions){
+   const prev=rows.find(r=>r.id===z.id);
+   if(!prev)rows.push(z);
+ }
+ return rows
+}
 function initial({stock=[],config={},tables=[]}={}){
- return {version:1,rev:0,updated:Date.now(),config:{tequila:true,cuba:true,open:true,disabled:[],...config},tables:tables.slice(),orders:[],next:1,liveNext:1,live:[],stock:stock.map(o=>({...o})),mode:'prueba',timing:'auto',check:[],audit:[]}
+ return {version:1,rev:0,updated:Date.now(),config:{tequila:true,cuba:true,open:true,disabled:[],...config},tables:tables.slice(),orders:[],next:1,liveNext:1,live:[],stock:revisarPedido(stock.map(o=>({...o}))),mode:'prueba',timing:'auto',check:[],audit:[]}
 }
 function current(s,now=Date.now()){
  const ongoing=now>=start&&now<end;
@@ -30,7 +43,7 @@ function route(s,drinks,actor,action,args={},now=Date.now()){
     if(admin)Object.assign(out,{timing:s.timing,audit:s.audit,check:s.check,manualOpen:s.config.open,totals:{all:orders.length,served:orders.filter(q=>q.status==='entregado').length,cancelled:orders.filter(q=>q.status==='cancelado').length},start,end});
     return out;
  }
- if(action==='supplies'){allow(admin||buyer||count);return {data:supplyRows(),config:conf,rev:s.rev,mode}}
+ if(action==='supplies'){allow(admin||buyer||count);revisarPedido(s.stock);return {data:supplyRows(),config:conf,rev:s.rev,mode}}
  if(action==='order'){
    allow(guest||admin);
    const item=args.order;
@@ -75,13 +88,14 @@ function route(s,drinks,actor,action,args={},now=Date.now()){
    log(`Pedido ${order.num} de ${order.bar==='eden'?'Edén':'Caney'} · ${order.status}`);return safeOrder(order)
  }
  if(action==='stock'){
-   allow(admin||count||buyer);
+   allow(admin||count||buyer);revisarPedido(s.stock);
    const row=s.stock.find(o=>o.id===args.id);fail(row,'No existe ese insumo.');allow(!(buyer&&row.kind==='stock'));
    const patch=args.patch;fail(patch&&typeof patch==='object'&&!Array.isArray(patch),'Revisa las cantidades.');
-   const allowed=row.kind==='stock'?['eden','caney','deposito']:['eden','caney','deposito','ordered','received','price','currency','decision'];
+   const allowed=row.kind==='adicional'?['target','ordered','received','price','currency','decision']:row.kind==='stock'?['eden','caney','deposito']:['eden','caney','deposito','ordered','received','price','currency','decision'];
    for (const [k,v] of Object.entries(patch)){
      allow(allowed.includes(k));
-     if(k==='decision')fail(['pendiente','si','no'].includes(v),'Revisa la decisión.');
+     if(row.kind==='adicional'&&['target','ordered','received'].includes(k))fail((k!=='target'&&v===null)||(Number.isInteger(v)&&v>=(k==='target'?1:0)&&v<=10000),'Indica una cantidad entera de botellas.');
+     else if(k==='decision')fail(['pendiente','si','no'].includes(v),'Revisa la decisión.');
      else if(k==='currency')fail(['USD','Bs'].includes(v),'Revisa la moneda.');
      else fail(v===null||(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1e6&&Math.abs(v*1000-Math.round(v*1000))<0.00001),'Cantidad no válida. Usa hasta tres decimales.');
      if(args.before&&Object.hasOwn(args.before,k))fail((args.before[k]??null)===(row[k]??null)||v===row[k],'Otra persona modificó esa cantidad. Actualiza el inventario antes de guardarla.');
@@ -115,6 +129,6 @@ function route(s,drinks,actor,action,args={},now=Date.now()){
  if(action==='export'){allow(admin);return s}
  throw Error('Acción desconocida.')
 }
-const api={initial,route,current,start,end,closed,write:(a)=>!['snapshot','supplies','export'].includes(a)};
+const api={revisarPedido,initial,route,current,start,end,closed,write:(a)=>!['snapshot','supplies','export'].includes(a)};
 if(typeof module==='object'&&module.exports)module.exports=api;else scope.Core=api
 })(globalThis);
